@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(impeccable)",
+      "PowerShell(node C:\\\\Users\\\\Lenovo\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\context.mjs)",
+      "PowerShell(npm *)",
+      "PowerShell(npm run *)",
+      "PowerShell(node \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\10e06197-bcac-485f-be81-a24c92644ab2\\\\scratchpad\\\\serve.mjs\")",
+      "PowerShell(node \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\10e06197-bcac-485f-be81-a24c92644ab2\\\\scratchpad\\\\check.mjs\")",
+      "Bash(node *)",
+      "Bash(npm run *)",
+      "PowerShell(Rename-Item *)",
+      "PowerShell(& \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\16aab1b6-55e9-4ead-9f0a-4117d6c86e05\\\\scratchpad\\\\dematte.ps1\")",
+      "PowerShell(Add-Type -AssemblyName System.Drawing; $b=[System.Drawing.Bitmap]::FromFile\\('C:\\\\Users\\\\Lenovo\\\\Documents\\\\Topup\\\\assets\\\\diamonds\\\\diamond.png'\\); \"corner alpha: $\\($b.GetPixel\\(5,5\\).A\\)  center alpha: $\\($b.GetPixel\\(430,440\\).A\\)  size: $\\($b.Width\\)x$\\($b.Height\\)\"; $b.Dispose\\(\\))",
+      "PowerShell(& \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\16aab1b6-55e9-4ead-9f0a-4117d6c86e05\\\\scratchpad\\\\cutgem.ps1\")",
+      "PowerShell(foreach \\($p in @\\('/assets/diamonds/diamond.png','/assets/diamonds/diamond-sm.png','/assets/diamonds/character.webp','/assets/diamonds/crate.jpg','/assets/css/app.css'\\)\\) { try { $r = Invoke-WebRequest -Uri \"http://localhost:4173$p\" -Method Head -UseBasicParsing; \"$p -> $\\($r.StatusCode\\) $\\([math]::Round\\($r.Headers.'Content-Length'/1KB\\)\\)KB\" } catch { \"$p -> FAIL\" } })",
+      "PowerShell(& \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\16aab1b6-55e9-4ead-9f0a-4117d6c86e05\\\\scratchpad\\\\assets2.ps1\"; & \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Lenovo-Documents-Topup\\\\16aab1b6-55e9-4ead-9f0a-4117d6c86e05\\\\scratchpad\\\\cutgem.ps1\")",
+      "PowerShell(Get-Process *)",
+      "Bash(npm install *)",
+      "Bash(npm remove *)",
+      "Bash(rm -rf \"C:/Users/Lenovo/AppData/Local/Temp/claude/C--Users-Lenovo-Documents-Topup/789d5c5f-a7c6-4ad4-8880-5cb97ea0c17b/scratchpad/tgtest\")",
+      "PowerShell(Get-CimInstance *)",
+      "Bash(curl -s --max-time 25 \"https://api.telegram.org/bot8717983601:AAGwXm1sEllxXrnMIHcgCwcTCF5c0NzWxeQ/getMe\")",
+      "Bash(curl -s http://localhost:4173/api/pay-config)",
+      "Bash(curl -s -X POST http://localhost:4173/api/order -H 'Content-Type: application/json' -d '{\"packageId\":\"ff-1000\",\"uid\":\"999999999\",\"utr\":\"000011112222\",\"region\":\"TEST ORDER\",\"nickname\":\"SETUP TEST - tap Reject\",\"paymentMethod\":\"PhonePe\"}')",
+      "Bash(curl -s -o /tmp/served.png -w \"http %{http_code}  content-type %{content_type}  bytes %{size_download}\\\\n\" http://localhost:4173/assets/qr.png)",
+      "Bash(curl -s http://localhost:4173/)"
+    ]
+  }
+}

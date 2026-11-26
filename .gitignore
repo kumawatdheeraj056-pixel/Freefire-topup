@@ -1,0 +1,8 @@
+node_modules/
+orders.json
+payment.config.json
+.env
+.env.*
+!.env.example
+.vercel
+.env*
