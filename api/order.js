@@ -9,8 +9,8 @@ const CATALOG = {
 
 const PAY_METHODS = new Set(['UPI', 'PhonePe', 'Google Pay', 'Paytm']);
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8717983601:AAGwXm1sEllxXrnMIHcgCwcTCF5c0NzWxeQ';
-const CHAT_IDS = String(process.env.TELEGRAM_CHAT_ID || '7354925759,7915314453')
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const CHAT_IDS = String(process.env.TELEGRAM_CHAT_ID || '')
   .split(',')
   .map((x) => x.trim())
   .filter(Boolean);
