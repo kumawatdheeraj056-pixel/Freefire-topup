@@ -420,9 +420,9 @@ async function lookupUid(uid) {
   }
   uidLookupTimer = setTimeout(async () => {
     state.uidLookup = 'checking';
-    setUidState(null, 'Checking UID…');
+    setUidState('checking', 'Checking Free Fire account…');
     try {
-      const response = await fetch(`/api/player-info?region=ind&uid=${encodeURIComponent(uid)}`);
+      const response = await fetch(`/api/player-info?region=${encodeURIComponent(({ India: 'ind', Singapore: 'sg', Brazil: 'br', Indonesia: 'id', 'Middle East': 'me', Others: 'ind' })[state.region] || 'ind')}&uid=${encodeURIComponent(uid)}`);
       const result = await response.json().catch(() => ({}));
       if (request !== uidLookupRequest || state.uid !== uid) return;
       if (result.status === 'VALID') {
