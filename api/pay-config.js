@@ -8,7 +8,7 @@ export default async function handler(req, res) {
 
   const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN || '';
   const telegramChatId = process.env.TELEGRAM_CHAT_ID || '';
-  const upiId = process.env.UPI_ID || '';
+  const upiId = process.env.UPI_ID || 'topupvault@naviaxis';
   const payeeName = process.env.PAYEE_NAME || 'DiamondVault';
 
   const chatIds = telegramChatId
