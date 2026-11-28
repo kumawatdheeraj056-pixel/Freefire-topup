@@ -31,3 +31,6 @@
 
 /* Emergency storefront fix: keep the first-load overlay permanently disabled. */
 #loader { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* Disable the oversized custom cursor overlay. */
+#cursorGlow { display: none !important; }
