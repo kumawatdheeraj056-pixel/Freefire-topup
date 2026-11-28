@@ -59,6 +59,8 @@ function loadConfig() {
   }
   if (process.env.TELEGRAM_BOT_TOKEN) cfg.telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
   if (process.env.TELEGRAM_CHAT_ID) cfg.telegramChatId = process.env.TELEGRAM_CHAT_ID;
+  if (process.env.UPI_ID) cfg.upiId = process.env.UPI_ID;
+  if (process.env.PAYEE_NAME) cfg.payeeName = process.env.PAYEE_NAME;
   return cfg;
 }
 
