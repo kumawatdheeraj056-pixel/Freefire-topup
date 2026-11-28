@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 
 const CATALOG = {
-  'ff-100': { label: '100 Diamonds', diamonds: 100, bonus: 0, price: 38 },
+  'ff-100': { label: '100 Diamonds', diamonds: 100, bonus: 0, price: 42 },
   'ff-310': { label: '310 Diamonds', diamonds: 310, bonus: 0, price: 118 },
-  'ff-520': { label: '520 Diamonds', diamonds: 520, bonus: 0, price: 198 },
+  'ff-520': { label: '520 Diamonds', diamonds: 520, bonus: 0, price: 179 },
   'ff-1060': { label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 404 },
 };
 
