@@ -6,8 +6,8 @@ export default async function handler(req, res) {
     });
   }
 
-  const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN || '8717983601:AAGwXm1sEllxXrnMIHcgCwcTCF5c0NzWxeQ';
-  const telegramChatId = process.env.TELEGRAM_CHAT_ID || '7354925759,7915314453';
+  const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN || '';
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID || '';
   const upiId = process.env.UPI_ID || '';
   const payeeName = process.env.PAYEE_NAME || 'DiamondVault';
 
