@@ -598,6 +598,39 @@ const utrHintText = utrHint?.querySelector('span');
 const paySubmit = $('#paySubmit');
 const paySubmitLabel = $('[data-pay-submit-label]');
 
+const openPaymentAppBtn = $('[data-open-payment-app]');
+
+function buildUpiPaymentUrl() {
+  if (!payCfg.upiId || !state.pkg) return null;
+  const params = new URLSearchParams({
+    pa: payCfg.upiId,
+    pn: payCfg.payeeName || CONFIG.brand,
+    am: state.pkg.price.toFixed(2),
+    cu: 'INR',
+    tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
+  });
+  const query = params.toString();
+  const schemes = {
+    PhonePe: `phonepe://pay?${query}`,
+    'Google Pay': `tez://upi/pay?${query}`,
+    Paytm: `paytmmp://pay?${query}`,
+    UPI: `upi://pay?${query}`,
+  };
+  return schemes[state.payment] || schemes.UPI;
+}
+
+if (openPaymentAppBtn) {
+  openPaymentAppBtn.addEventListener('click', () => {
+    const paymentUrl = buildUpiPaymentUrl();
+    if (!paymentUrl) {
+      toast('UPI payment details are not ready. Please refresh and try again.', { type: 'error' });
+      return;
+    }
+    window.location.href = paymentUrl;
+  });
+}
+
+
 const UTR_DEFAULT_HINT =
   'After paying, open the transaction in your UPI app — the UTR (or "UPI Ref ID") is on the receipt.';
 
@@ -708,24 +741,6 @@ confirmPayBtn?.addEventListener('click', () => {
   } else if (upiQrCode) {
     upiQrCode.removeAttribute('src');
     upiQrCode.alt = 'UPI ID is not configured. Please contact the store owner.';
-  }
-
-  if (state.payment && payCfg.upiId) {
-    const params = new URLSearchParams({
-      pa: payCfg.upiId,
-      pn: payCfg.payeeName || CONFIG.brand,
-      am: state.pkg.price.toFixed(2),
-      cu: 'INR',
-      tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
-    });
-    const query = params.toString();
-    const schemes = {
-      PhonePe: `phonepe://pay?${query}`,
-      'Google Pay': `tez://upi/pay?${query}`,
-      Paytm: `paytmmp://pay?${query}`,
-      UPI: `upi://pay?${query}`,
-    };
-    window.location.href = schemes[state.payment] || schemes.UPI;
   }
 
   setStage('prep');
