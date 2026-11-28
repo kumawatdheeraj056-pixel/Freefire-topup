@@ -25,9 +25,9 @@ const CONFIG = {
    */
   gstRate: 0.18,
   packages: {
-    100: { id: 'ff-100', label: '100 Diamonds', diamonds: 100, bonus: 0, price: 38 },
+    100: { id: 'ff-100', label: '100 Diamonds', diamonds: 100, bonus: 0, price: 42 },
     310: { id: 'ff-310', label: '310 Diamonds', diamonds: 310, bonus: 0, price: 118 },
-    520: { id: 'ff-520', label: '520 Diamonds', diamonds: 520, bonus: 0, price: 198 },
+    520: { id: 'ff-520', label: '520 Diamonds', diamonds: 520, bonus: 0, price: 179 },
     1060: { id: 'ff-1060', label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 404 },
   },
 
@@ -532,6 +532,16 @@ $$('input[name="payment"]').forEach((input) => {
   });
 });
 
+$$('[data-unsupported-payment]').forEach((button) => {
+  button.addEventListener('click', () => {
+    toast(`${button.dataset.unsupportedPayment} checkout is not enabled yet. A secure payment gateway must be connected first. UPI is available now.`, {
+      type: 'info',
+      title: 'Coming soon',
+      duration: 6500,
+    });
+  });
+});
+
 /* ==========================================================================
    Checkout
    ========================================================================== */
@@ -601,6 +611,7 @@ fetch(CONFIG.api.payConfig)
     if (!d?.ok) return;
     payCfg.verification = Boolean(d.verification);
     payCfg.upiId = d.upiId;
+    payCfg.payeeName = d.payeeName || CONFIG.brand;
     const row = $('[data-pay-upirow]');
     if (payCfg.upiId && row) {
       const code = $('[data-pay-upi]');
@@ -683,15 +694,38 @@ confirmPayBtn?.addEventListener('click', () => {
   if (prepStatus) prepStatus.textContent = `Connecting for UID ${state.uid}...`;
   
   const upiQrCode = $('#upiQrCode');
-  if (upiQrCode && state.pkg) {
-    const amount = state.pkg.price;
-    const qrMap = {
-      38: '/assets/38rs.png',
-      118: '/assets/118rs.png',
-      198: '/assets/198rs.png',
-      404: '/assets/404rs.png'
+  if (upiQrCode && state.pkg && payCfg.upiId) {
+    const params = new URLSearchParams({
+      pa: payCfg.upiId,
+      pn: payCfg.payeeName || CONFIG.brand,
+      am: state.pkg.price.toFixed(2),
+      cu: 'INR',
+      tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
+    });
+    const upiUri = `upi://pay?${params.toString()}`;
+    upiQrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=720x720&margin=12&data=${encodeURIComponent(upiUri)}`;
+    upiQrCode.alt = `UPI QR for ${state.pkg.label}, amount ₹${state.pkg.price}`;
+  } else if (upiQrCode) {
+    upiQrCode.removeAttribute('src');
+    upiQrCode.alt = 'UPI ID is not configured. Please contact the store owner.';
+  }
+
+  if (state.payment && payCfg.upiId) {
+    const params = new URLSearchParams({
+      pa: payCfg.upiId,
+      pn: payCfg.payeeName || CONFIG.brand,
+      am: state.pkg.price.toFixed(2),
+      cu: 'INR',
+      tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
+    });
+    const query = params.toString();
+    const schemes = {
+      PhonePe: `phonepe://pay?${query}`,
+      'Google Pay': `tez://upi/pay?${query}`,
+      Paytm: `paytmmp://pay?${query}`,
+      UPI: `upi://pay?${query}`,
     };
-    upiQrCode.src = qrMap[amount] || '/assets/38rs.png';
+    window.location.href = schemes[state.payment] || schemes.UPI;
   }
 
   setStage('prep');
