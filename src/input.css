@@ -1451,3 +1451,7 @@
     transform: none;
   }
 }
+
+
+/* Emergency storefront fix: the decorative first-load screen must never cover the shop. */
+#loader { display: none !important; visibility: hidden !important; pointer-events: none !important; }
