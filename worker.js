@@ -22,40 +22,69 @@ async function tg(env, method, payload) {
 
 async function lookupProvider(endpoint, uid, region) {
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 4500);
+  const timer = setTimeout(() => ac.abort(), 7000);
   try {
-    const r = await fetch(endpoint, { headers: { accept: "application/json" }, signal: ac.signal });
+    const r = await fetch(endpoint, {
+      headers: { accept: "application/json", "cache-control": "no-cache" },
+      signal: ac.signal
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 404) return { status: "INVALID", uid, message: "Player not found." };
     if (!r.ok) throw new Error("provider_http_" + r.status);
-    const d = await r.json();
-    const candidates = [d?.basicInfo, d?.data?.basicInfo, d?.player, d?.data?.player, d?.data, d].filter(Boolean);
+
+    const candidates = [
+      d?.basicInfo, d?.AccountInfo, d?.accountInfo, d?.playerInfo,
+      d?.data?.basicInfo, d?.data?.AccountInfo, d?.data?.accountInfo,
+      d?.data?.playerInfo, d?.player, d?.data?.player, d?.data, d
+    ].filter(x => x && typeof x === "object");
     for (const p of candidates) {
-      const accountId = String(p.accountId ?? p.accountID ?? p.uid ?? p.userId ?? "");
-      const nickname = p.nickname ?? p.name ?? p.username ?? p.player?.nickname;
+      const accountId = String(
+        p.accountId ?? p.accountID ?? p.account_id ?? p.uid ??
+        p.userId ?? p.player_id ?? p.playerId ?? ""
+      ).trim();
+      const nickname = p.nickname ?? p.nickName ?? p.NickName ??
+        p.name ?? p.username ?? p.playerName ?? p.AccountName ??
+        p.accountName ?? p.player?.nickname;
       if (accountId === uid && typeof nickname === "string" && nickname.trim()) {
-        return { status: "VALID", uid, accountId, nickname: nickname.trim().slice(0, 80), username: nickname.trim().slice(0, 80), region: p.region ?? region, level: Number.isFinite(Number(p.level ?? p.playerLevel)) ? Number(p.level ?? p.playerLevel) : null, message: "UID verified." };
+        const name = nickname.trim().slice(0, 80);
+        return {
+          status: "VALID", uid, accountId, nickname: name, username: name,
+          region: p.region ?? p.AccountRegion ?? region,
+          level: Number.isFinite(Number(p.level ?? p.playerLevel ?? p.AccountLevel))
+            ? Number(p.level ?? p.playerLevel ?? p.AccountLevel) : null,
+          message: "UID verified."
+        };
       }
     }
     const code = String(d?.code ?? d?.errorCode ?? d?.status ?? "").toUpperCase();
-    const msg = String(d?.message ?? d?.error ?? "").toLowerCase();
-    if (["RES_001", "NOT_FOUND", "INVALID_UID"].includes(code) || /not found|does not exist|invalid uid/.test(msg)) return { status: "INVALID", uid, message: "Provider confirmed the UID does not exist." };
-    throw new Error("provider_schema");
+    const msg = String(d?.message ?? d?.error ?? d?.reason ?? "").toLowerCase();
+    if (["RES_001", "NOT_FOUND", "INVALID_UID", "PLAYER_NOT_FOUND"].includes(code) ||
+        /not found|does not exist|invalid uid|player not exist|account not found/.test(msg)) {
+      return { status: "INVALID", uid, message: "Provider confirmed the UID does not exist." };
+    }
+    throw new Error("provider_schema_or_unavailable");
   } finally { clearTimeout(timer); }
 }
-
 async function playerInfo(url) {
   const uid = url.searchParams.get("uid") || "";
   const region = (url.searchParams.get("region") || "ind").toLowerCase().slice(0, 12);
-  if (!/^\d{8,12}$/.test(uid)) return json({ status: "INVALID", uid, message: "UID must contain 8–12 digits." }, 400);
+  if (!/^\\d{8,12}$/.test(uid)) return json({ status: "INVALID", uid, message: "UID must contain 8–12 digits." }, 400);
   const urls = [
-    "https://api2.nftoken.info/player-info?uid=" + encodeURIComponent(uid) + "&region=" + encodeURIComponent(region),
+    "https://api2.nftoken.info/player-info?uid=" + encodeURIComponent(uid),
+    "https://api2.nftoken.info/get?uid=" + encodeURIComponent(uid) + "&region=" + encodeURIComponent(region),
     "https://glob-info2.vercel.app/info?uid=" + encodeURIComponent(uid)
   ];
+  let confirmedInvalid = false;
   for (const endpoint of urls) {
-    try { return json(await lookupProvider(endpoint, uid, region)); } catch {}
+    try {
+      const result = await lookupProvider(endpoint, uid, region);
+      if (result.status === "VALID") return json(result);
+      if (result.status === "INVALID") confirmedInvalid = true;
+    } catch (e) { console.error("UID provider failed:", endpoint.split("/")[2], e.message); }
   }
-  return json({ status: "UNKNOWN", uid, nickname: null, username: null, message: "Player verification temporarily unavailable. Please retry." }, 503);
+  if (confirmedInvalid) return json({ status: "INVALID", uid, nickname: null, username: null, message: "UID not found. Check the UID and selected region." });
+  return json({ status: "UNKNOWN", uid, nickname: null, username: null, message: "Player lookup is temporarily unavailable. Please retry." }, 503);
 }
-
 async function payConfig(request, env) {
   const ready = Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   if (ready) {
