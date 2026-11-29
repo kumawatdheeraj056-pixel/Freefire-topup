@@ -68,7 +68,7 @@ async function lookupProvider(endpoint, uid, region) {
 async function playerInfo(url) {
   const uid = url.searchParams.get("uid") || "";
   const region = (url.searchParams.get("region") || "ind").toLowerCase().slice(0, 12);
-  if (!/^\\d{8,12}$/.test(uid)) return json({ status: "INVALID", uid, message: "UID must contain 8–12 digits." }, 400);
+  if (!/^\d{8,12}$/.test(uid)) return json({ status: "INVALID", uid, message: "UID must contain 8–12 digits." }, 400);
   const urls = [
     "https://api2.nftoken.info/player-info?uid=" + encodeURIComponent(uid),
     "https://api2.nftoken.info/get?uid=" + encodeURIComponent(uid) + "&region=" + encodeURIComponent(region),
