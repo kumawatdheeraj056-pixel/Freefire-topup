@@ -281,7 +281,7 @@ function blockers() {
   const missing = [];
   if (!state.pkg) missing.push('pick a package');
   if (!state.uidValid) missing.push('enter a valid UID');
-  else if (state.uidLookup === 'invalid') missing.push('enter a UID confirmed to exist');
+  else if (state.uidLookup !== 'valid') missing.push('verify that the UID belongs to an existing account');
   return missing;
 }
 
@@ -486,14 +486,20 @@ function validateUid({ strict = false } = {}) {
     if (pos != null) uidInput.setSelectionRange(pos - 1, pos - 1);
   }
 
+  const uidChanged = state.uid !== digits;
   state.uid = digits;
   state.uidValid = digits.length >= CONFIG.uid.minLength;
+  if (uidChanged) {
+    state.uidLookup = state.uidValid ? 'checking' : 'idle';
+    state.nickname = '';
+    if (nicknameInput) nicknameInput.value = '';
+  }
   if (!state.uidValid) state.uidLookup = 'idle';
 
   if (!digits) {
     setUidState(strict ? 'invalid' : null, strict ? 'Your Free Fire UID is required.' : UID_DEFAULT_HINT);
   } else if (state.uidValid) {
-    setUidState('valid', `Looks right — ${digits.length} digits.`);
+    setUidState('checking', 'Checking this UID against Free Fire…');
   } else if (strict) {
     setUidState('invalid', `Too short. A Free Fire UID is ${CONFIG.uid.minLength}–${CONFIG.uid.maxLength} digits.`);
   } else {
