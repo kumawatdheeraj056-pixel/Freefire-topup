@@ -38,7 +38,7 @@ const CONFIG = {
    * the 12-digit UTR from their receipt. server.mjs validates it, pushes the
    * order to the owner's Telegram for one-tap Approve/Reject, and this page
    * polls /api/order/:id until the decision lands. If the server or Telegram
-   * is unreachable, the flow falls back to a pre-filled WhatsApp message.
+   * is unreachable, the buyer can retry without leaving the store.
    */
   api: { payConfig: '/api/pay-config', order: '/api/order' },
   pollMs: 4000,
@@ -593,8 +593,7 @@ $$('[data-confirm-cancel]').forEach((btn) =>
 
 /* ==========================================================================
    Scan & Pay — gateway-free UPI verification.
-   scan → wait → done / fail, with a WhatsApp fallback when the
-   verification service is unreachable.
+   scan → order confirmed / pending → done / fail, with a retry on service errors.
    ========================================================================== */
 const payModal = $('#payModal');
 const utrInput = $('#utr');
@@ -644,7 +643,9 @@ const payCfg = { verification: false, upiId: null };
 let payPoll = null;
 let activeOrderId = null;
 
-fetch(CONFIG.api.payConfig)
+function refreshPayConfig() {
+  payCfg.verification = false;
+  return fetch(CONFIG.api.payConfig, { cache: 'no-store' })
   .then((r) => r.json())
   .then((d) => {
     if (!d?.ok) return;
@@ -659,7 +660,9 @@ fetch(CONFIG.api.payConfig)
       row.classList.add('flex');
     }
   })
-  .catch(() => {});
+  .catch(() => { payCfg.verification = false; });
+}
+const initialPayConfig = refreshPayConfig();
 
 $('[data-copy-upi]')?.addEventListener('click', async (event) => {
   try {
@@ -722,7 +725,17 @@ function validateUtr() {
 
 utrInput?.addEventListener('input', validateUtr);
 
-confirmPayBtn?.addEventListener('click', () => {
+confirmPayBtn?.addEventListener('click', async () => {
+  if (confirmPayBtn.disabled) return;
+  confirmPayBtn.disabled = true;
+  try {
+    await initialPayConfig;
+    await refreshPayConfig();
+    if (!payCfg.verification || !payCfg.upiId) {
+      toast('Order service is temporarily unavailable. Please do not pay yet. Try again shortly.', { type: 'error', duration: 9000 });
+      return;
+    }
+  } finally { confirmPayBtn.disabled = false; }
   closeDialog(confirmModal);
   renderSummary();
   if (utrInput) utrInput.value = '';
@@ -761,31 +774,18 @@ confirmPayBtn?.addEventListener('click', () => {
   }, 1500);
 });
 
-function waFallbackLink() {
-  const pack = state.pkg;
-  const text = [
-    'NEW ORDER — DiamondVault',
-    `Pack: ${pack.label} (₹${pack.price})`,
-    `UID: ${state.uid} (${state.region})`,
-    state.nickname ? `Nick: ${state.nickname}` : null,
-    `Via: ${state.payment ?? 'UPI'}`,
-    `UTR: ${utrInput?.value ?? ''}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-  return `${CONFIG.support.whatsapp}?text=${encodeURIComponent(text)}`;
-}
-
 function resetPaySubmit() {
   if (paySubmit) paySubmit.disabled = false;
   validateUtr();
 }
 
-function goOffline() {
-  const link = $('#payWaLink');
-  if (link) link.href = waFallbackLink();
+function goOffline(message) {
+  const hint = $('#payRetryMessage');
+  if (hint) hint.textContent = message || 'We could not confirm that your order was received. Keep your UTR and retry. Do not pay again.';
+  resetPaySubmit();
   setStage('offline');
 }
+$('#payRetry')?.addEventListener('click', () => { setStage('scan'); resetPaySubmit(); submitOrder(); });
 
 async function submitOrder() {
   const utr = validateUtr();
@@ -814,7 +814,7 @@ async function submitOrder() {
     });
     const data = await res.json().catch(() => ({}));
 
-    if (res.status === 201 && data.ok) {
+    if (res.ok && data.ok && data.orderId) {
       activeOrderId = data.orderId;
       try {
         localStorage.setItem('dv-order', activeOrderId);
@@ -839,7 +839,7 @@ async function submitOrder() {
       toast(data.message ?? 'Too many attempts — wait a few minutes.', { type: 'error' });
       resetPaySubmit();
     } else {
-      goOffline();
+      goOffline(data.message ? `${data.message} Do not pay again; keep your UTR and retry.` : undefined);
     }
   } catch {
     goOffline();
