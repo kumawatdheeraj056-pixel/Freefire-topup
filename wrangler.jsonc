@@ -5,6 +5,6 @@
   "compatibility_date": "2026-11-29",
   "observability": { "enabled": true, "traces": { "enabled": true } },
   "kv_namespaces": [{ "binding": "ORDERS", "id": "2498cf853a64417886fe2803b9a0bc91" }],
-  "vars": { "UPI_ID": "9279305961-zb6b@axl", "PAYEE_NAME": "Mr Subham Kumar" },
+  "vars": { "UPI_ID": "topupvault@axl", "PAYEE_NAME": "Mr Subham Kumar" },
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
 }
