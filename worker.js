@@ -106,7 +106,7 @@ async function ensureWebhook(request, env) {
 }
 async function payConfig(request, env) {
   const ready = await ensureWebhook(request, env);
-  return json({ ok: true, verification: ready, upiId: env.UPI_ID || "topupvault@naviaxis", payeeName: env.PAYEE_NAME || "DiamondVault" });
+  return json({ ok: true, verification: ready, upiId: env.UPI_ID || "9279305961-zb6b@axl", payeeName: env.PAYEE_NAME || "Mr Subham Kumar" });
 }
 
 function orderText(o) {
