@@ -299,6 +299,7 @@ function renderGate() {
     else if (!state.pkg) label.textContent = 'Select a package';
     else if (!state.uidValid) label.textContent = 'Enter your UID';
     else if (state.uidLookup === 'invalid') label.textContent = 'Check your UID';
+    else if (state.uidLookup === 'checking') label.textContent = 'Verifying UID…';
     else label.textContent = `Pay ${money0.format(state.pkg.price)}`;
   });
 
@@ -313,7 +314,7 @@ function renderGate() {
   // Step badges tick over as each step completes.
   const badge = (n) => $(`[data-step-badge="${n}"]`);
   badge(1)?.setAttribute('data-done', String(Boolean(state.pkg)));
-  badge(2)?.setAttribute('data-done', String(state.uidValid));
+  badge(2)?.setAttribute('data-done', String(state.uidValid && state.uidLookup === 'valid'));
   badge(3)?.setAttribute('data-done', String(Boolean(state.payment)));
 }
 
@@ -411,16 +412,19 @@ function setUidState(status, message) {
 
 let uidLookupTimer;
 let uidLookupRequest = 0;
+let scannerIntent = null;
 async function lookupUid(uid) {
   const request = ++uidLookupRequest;
   clearTimeout(uidLookupTimer);
   if (!/^\d{8,12}$/.test(uid)) {
     state.uidLookup = 'idle';
+    renderGate();
     return;
   }
+  state.uidLookup = 'checking';
+  setUidState('checking', 'Checking Free Fire account…');
+  renderGate();
   uidLookupTimer = setTimeout(async () => {
-    state.uidLookup = 'checking';
-    setUidState('checking', 'Checking Free Fire account…');
     try {
       const response = await fetch(`/api/player-info?region=${encodeURIComponent(({ India: 'ind', Singapore: 'sg', Brazil: 'br', Indonesia: 'id', 'Middle East': 'me', Others: 'ind' })[state.region] || 'ind')}&uid=${encodeURIComponent(uid)}`);
       const result = await response.json().catch(() => ({}));
@@ -458,6 +462,15 @@ async function lookupUid(uid) {
         state.uidLookup = 'unknown';
         setUidState(null, 'UID format is valid, but account lookup is temporarily unavailable.');
       }
+    } finally {
+      if (request === uidLookupRequest && state.uid === uid) {
+        renderGate();
+        const intent = scannerIntent;
+        scannerIntent = null;
+        if (state.uidLookup === 'valid' && intent && intent.uid === state.uid && intent.packageId === state.pkg?.id && intent.payment === state.payment) {
+          void openScanner();
+        }
+      }
     }
   }, 350);
 }
@@ -490,16 +503,22 @@ function validateUid({ strict = false } = {}) {
   state.uid = digits;
   state.uidValid = digits.length >= CONFIG.uid.minLength;
   if (uidChanged) {
+    scannerIntent = null;
     state.uidLookup = state.uidValid ? 'checking' : 'idle';
     state.nickname = '';
     if (nicknameInput) nicknameInput.value = '';
   }
-  if (!state.uidValid) state.uidLookup = 'idle';
+  if (!state.uidValid) {
+    state.uidLookup = 'idle';
+    clearTimeout(uidLookupTimer);
+    ++uidLookupRequest;
+  }
 
   if (!digits) {
     setUidState(strict ? 'invalid' : null, strict ? 'Your Free Fire UID is required.' : UID_DEFAULT_HINT);
   } else if (state.uidValid) {
-    setUidState('checking', 'Checking this UID against Free Fire…');
+    if (state.uidLookup === 'valid') setUidState('valid', state.nickname ? `UID found — ${state.nickname}` : 'UID verified — player found.');
+    else if (uidChanged || state.uidLookup === 'idle' || state.uidLookup === 'checking') setUidState('checking', 'Checking this UID against Free Fire…');
   } else if (strict) {
     setUidState('invalid', `Too short. A Free Fire UID is ${CONFIG.uid.minLength}–${CONFIG.uid.maxLength} digits.`);
   } else {
@@ -509,7 +528,7 @@ function validateUid({ strict = false } = {}) {
 
   renderSummary();
   renderGate();
-  if (state.uidValid) lookupUid(digits);
+  if (state.uidValid && (uidChanged || state.uidLookup === 'idle')) lookupUid(digits);
 }
 
 uidInput?.addEventListener('input', () => validateUid());
@@ -518,7 +537,12 @@ uidRetry?.addEventListener('click', () => lookupUid(state.uid));
 
 regionSelect?.addEventListener('change', () => {
   state.region = regionSelect.value;
+  scannerIntent = null;
+  state.nickname = '';
+  if (nicknameInput) nicknameInput.value = '';
   renderSummary();
+  if (state.uidValid) lookupUid(state.uid);
+  else renderGate();
 });
 
 nicknameInput?.addEventListener('input', () => {
@@ -530,11 +554,30 @@ nicknameInput?.addEventListener('input', () => {
    Payment selection
    ========================================================================== */
 $$('input[name="payment"]').forEach((input) => {
-  input.addEventListener('change', () => {
+  const selectPayment = () => {
     if (!input.checked) return;
     state.payment = input.value;
     renderSummary();
     renderGate();
+  };
+  input.addEventListener('change', selectPayment);
+  input.addEventListener('click', () => {
+    selectPayment();
+    if (state.placed) return;
+    if (!state.pkg || !state.uidValid) {
+      toast('Select a package and enter your Free Fire UID first.', { type: 'error' });
+      return;
+    }
+    if (state.uidLookup === 'valid') {
+      void openScanner();
+      return;
+    }
+    if (state.uidLookup === 'checking') {
+      scannerIntent = { uid: state.uid, packageId: state.pkg.id, payment: state.payment };
+      toast('Checking your UID. The scanner will open once verified.', { type: 'info' });
+      return;
+    }
+    toast('Verify your Free Fire UID before paying.', { type: 'error' });
   });
 });
 
@@ -584,7 +627,8 @@ form?.addEventListener('submit', (event) => {
   }
 
   renderSummary();
-  openDialog(confirmModal);
+  if (state.payment) void openScanner();
+  else openDialog(confirmModal);
 });
 
 $$('[data-confirm-cancel]').forEach((btn) =>
@@ -725,9 +769,12 @@ function validateUtr() {
 
 utrInput?.addEventListener('input', validateUtr);
 
-confirmPayBtn?.addEventListener('click', async () => {
-  if (confirmPayBtn.disabled) return;
-  confirmPayBtn.disabled = true;
+let openingScanner = false;
+async function openScanner() {
+  if (openingScanner || payModal?.open || state.placed || blockers().length) return;
+  openingScanner = true;
+  const selection = { uid: state.uid, region: state.region, packageId: state.pkg.id, payment: state.payment };
+  if (confirmPayBtn) confirmPayBtn.disabled = true;
   try {
     await initialPayConfig;
     await refreshPayConfig();
@@ -735,16 +782,17 @@ confirmPayBtn?.addEventListener('click', async () => {
       toast('Order service is temporarily unavailable. Please do not pay yet. Try again shortly.', { type: 'error', duration: 9000 });
       return;
     }
-  } finally { confirmPayBtn.disabled = false; }
+  } finally {
+    openingScanner = false;
+    if (confirmPayBtn) confirmPayBtn.disabled = false;
+  }
+  if (state.placed || blockers().length || state.uid !== selection.uid || state.region !== selection.region || state.pkg?.id !== selection.packageId || state.payment !== selection.payment || payModal?.open) return;
   closeDialog(confirmModal);
   renderSummary();
   if (utrInput) utrInput.value = '';
   setUtrState(null, UTR_DEFAULT_HINT);
   validateUtr();
 
-  const prepStatus = $('#prepStatus');
-  if (prepStatus) prepStatus.textContent = `Connecting for UID ${state.uid}...`;
-  
   const upiQrCode = $('#upiQrCode');
   if (upiQrCode && state.pkg && payCfg.upiId) {
     const params = new URLSearchParams({
@@ -762,17 +810,10 @@ confirmPayBtn?.addEventListener('click', async () => {
     upiQrCode.alt = 'UPI ID is not configured. Please contact the store owner.';
   }
 
-  setStage('prep');
+  setStage('scan');
   openDialog(payModal);
-
-  setTimeout(() => {
-    if (prepStatus) prepStatus.textContent = `Reserving ${state.pkg?.diamonds ?? ''} Diamonds for UID ${state.uid}...`;
-  }, 600);
-
-  setTimeout(() => {
-    setStage('scan');
-  }, 1500);
-});
+}
+confirmPayBtn?.addEventListener('click', () => void openScanner());
 
 function resetPaySubmit() {
   if (paySubmit) paySubmit.disabled = false;
