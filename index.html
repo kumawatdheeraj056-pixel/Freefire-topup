@@ -1868,7 +1868,7 @@
 
     <!-- ====================================================================
          Scan & Pay — the gateway-free UPI flow. Stages: scan → wait →
-         done / fail, plus a WhatsApp fallback when auto-verification is off.
+         done / fail, plus an on-site retry when order submission is unavailable.
          ==================================================================== -->
     <dialog
       id="payModal"
@@ -1983,17 +1983,15 @@
         <!-- STAGE: wait -->
         <section data-stage-panel="wait" hidden>
           <div class="py-4 text-center">
-            <span class="spinner mx-auto mb-5 block h-10 w-10 text-gold"></span>
-            <h2 class="font-display text-xl font-bold uppercase tracking-wide">Verifying your payment</h2>
+            <span class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-gold-bright to-gold text-gold-ink"><svg class="h-8 w-8" aria-hidden="true"><use href="#i-check" /></svg></span>
+            <h2 class="font-display text-xl font-bold uppercase tracking-wide">Order confirmed</h2>
             <p class="mx-auto mt-2 max-w-sm text-sm text-ink-muted">
-              Order <strong class="tnum font-semibold text-ink" data-pay-orderid>—</strong> is on
-              our screen right now. As soon as the payment is matched — usually under 5 minutes —
-              this page updates by itself.
+              Order <strong class="tnum font-semibold text-ink" data-pay-orderid>—</strong> has been received. Payment verification is pending. This page updates automatically after the administrator reviews your payment.
             </p>
             <p class="mt-4 text-xs text-ink-faint">
               You can close this window; we'll keep checking in the background.
             </p>
-            <button type="button" class="btn btn-ghost mt-5 w-full" data-pay-cancel>Hide this window</button>
+            <button type="button" class="btn btn-ghost mt-5 w-full" data-pay-cancel>Continue shopping</button>
           </div>
         </section>
 
@@ -2034,22 +2032,16 @@
           </div>
         </section>
 
-        <!-- STAGE: offline fallback -->
+        <!-- STAGE: retry -->
         <section data-stage-panel="offline" hidden>
           <div class="py-4 text-center">
             <span class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full border border-line-strong bg-surface text-gold">
-              <svg class="h-8 w-8" aria-hidden="true"><use href="#i-whatsapp" /></svg>
+              <svg class="h-8 w-8" aria-hidden="true"><use href="#i-alert" /></svg>
             </span>
-            <h2 class="font-display text-xl font-bold uppercase tracking-wide">Finish on WhatsApp</h2>
-            <p class="mx-auto mt-2 max-w-sm text-sm text-ink-muted">
-              Auto-verification is briefly unavailable, so send us your order and UTR on
-              WhatsApp — everything is pre-filled. We confirm there and deliver the same way.
-            </p>
+            <h2 class="font-display text-xl font-bold uppercase tracking-wide">Order submission unavailable</h2>
+            <p id="payRetryMessage" class="mx-auto mt-2 max-w-sm text-sm text-ink-muted">Keep your UTR and retry. Do not pay again.</p>
             <div class="mt-6 grid gap-2.5">
-              <a class="btn btn-primary w-full" id="payWaLink" href="#" target="_blank" rel="noopener noreferrer">
-                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-whatsapp" /></svg>
-                Send order on WhatsApp
-              </a>
+              <button type="button" class="btn btn-primary w-full" id="payRetry">Retry order submission</button>
               <button type="button" class="btn btn-ghost w-full" data-pay-close>Close</button>
             </div>
           </div>
@@ -2094,6 +2086,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="/assets/js/app.js?v=2"></script>
+    <script type="module" src="/assets/js/app.js?v=3"></script>
   </body>
 </html>
