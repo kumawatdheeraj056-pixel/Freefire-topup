@@ -85,15 +85,27 @@ async function playerInfo(url) {
   if (confirmedInvalid) return json({ status: "INVALID", uid, nickname: null, username: null, message: "UID not found. Check the UID and selected region." });
   return json({ status: "UNKNOWN", uid, nickname: null, username: null, message: "Player lookup is temporarily unavailable. Please retry." }, 503);
 }
-async function payConfig(request, env) {
-  const ready = Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
-  if (ready) {
-    const target = new URL("/api/telegram-webhook", request.url).toString();
-    try {
-      const info = await tg(env, "getWebhookInfo", {});
-      if (info.url !== target) await tg(env, "setWebhook", { url: target, allowed_updates: ["callback_query"] });
-    } catch (e) { console.error("Telegram webhook setup:", e.message); }
+async function webhookSecret(env) {
+  const data = new TextEncoder().encode("diamondvault-webhook-v2:" + env.TELEGRAM_BOT_TOKEN);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+async function ensureWebhook(request, env) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID || !env.ORDERS) return false;
+  const target = new URL("/api/telegram-webhook/v2", env.PUBLIC_URL || request.url).toString();
+  try {
+    const info = await tg(env, "getWebhookInfo", {});
+    if (info.url !== target) {
+      await tg(env, "setWebhook", { url: target, secret_token: await webhookSecret(env), allowed_updates: ["callback_query"], max_connections: 1 });
+    }
+    return true;
+  } catch (e) {
+    console.error("Telegram webhook setup:", e.message);
+    return false;
   }
+}
+async function payConfig(request, env) {
+  const ready = await ensureWebhook(request, env);
   return json({ ok: true, verification: ready, upiId: env.UPI_ID || "topupvault@naviaxis", payeeName: env.PAYEE_NAME || "DiamondVault" });
 }
 
@@ -113,7 +125,7 @@ function orderText(o) {
 }
 
 async function createOrder(request, env) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return json({ ok: false, message: "Payment verification is not configured on this Worker. Please contact support; no payment was marked successful." }, 503);
+  if (!(await ensureWebhook(request, env))) return json({ ok: false, message: "Payment approval service is unavailable. No payment was marked successful." }, 503);
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, message: "Invalid request body." }, 400); }
   const packageId = String(b.packageId || ""), pack = CATALOG[packageId];
@@ -155,12 +167,15 @@ async function orderStatus(url, env) {
 }
 
 async function webhook(request, env) {
+  if (!env.TELEGRAM_BOT_TOKEN || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await webhookSecret(env)) {
+    return json({ ok: false, message: "Unauthorized webhook." }, 403);
+  }
   const update = await request.json().catch(() => ({}));
   const cb = update.callback_query;
   if (!cb) return json({ ok: true });
   const chatId = String(cb.message?.chat?.id || "");
   const admins = String(env.TELEGRAM_CHAT_ID || "").split(",").map(x => x.trim());
-  if (!admins.includes(chatId)) {
+  if (!admins.includes(chatId) || (cb.message?.chat?.type === "private" && String(cb.from?.id || "") !== chatId)) {
     await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Not authorised.", show_alert: true }).catch(() => {});
     return json({ ok: true });
   }
@@ -195,7 +210,7 @@ export default {
       if (url.pathname === "/api/order" && request.method === "POST") return await createOrder(request, env);
       if (url.pathname === "/api/order" && request.method === "GET") return await orderStatus(url, env);
       if (/^\/api\/order\/FF-[A-Z0-9]+-[A-Z0-9]+$/.test(url.pathname) && request.method === "GET") return await orderStatus(url, env);
-      if (url.pathname === "/api/telegram-webhook" && request.method === "POST") return await webhook(request, env);
+      if (url.pathname === "/api/telegram-webhook/v2" && request.method === "POST") return await webhook(request, env);
       if (url.pathname.startsWith("/api/")) return json({ ok: false, message: "Not found." }, 404);
       return env.ASSETS.fetch(request);
     } catch (e) {
