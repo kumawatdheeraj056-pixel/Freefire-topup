@@ -3,6 +3,60 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Topup Vault Meta Pixel -->
+<script>
+function enableMetaPixel() {
+  if (window.fbq) return;
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){
+  n.callMethod?n.callMethod.apply(n,arguments):
+  n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;
+  n.version='2.0';n.queue=[];
+  t=b.createElement(e);t.async=!0;t.src=v;
+  s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}
+  (window,document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+
+  fbq('init','1048013508319554');
+  fbq('track','PageView');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const key = 'vault_ad_consent';
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;bottom:15px;left:15px;right:15px;z-index:99999;background:#151515;color:white;padding:15px;border:1px solid #c9a227;border-radius:12px;font:14px Arial;display:none';
+  box.innerHTML = 'Allow advertising cookies? <a href="/privacy.html" style="color:#ffc107">Privacy Policy</a><br><button id="vaultAccept" style="margin:8px;padding:8px;color:#111;background:#ffc107">Accept</button><button id="vaultReject" style="margin:8px;padding:8px;color:#111;background:#fff">Decline</button>';
+  document.body.appendChild(box);
+
+  const settings = document.createElement('button');
+  settings.textContent = 'Cookie settings';
+  settings.style.cssText = 'display:block;margin:10px auto;color:#aaa;font-size:12px';
+  document.body.appendChild(settings);
+  settings.onclick = () => box.style.display = 'block';
+
+  if (localStorage.getItem(key) === 'yes') {
+    enableMetaPixel();
+  } else if (!localStorage.getItem(key)) {
+    box.style.display = 'block';
+  }
+
+  document.getElementById('vaultAccept').onclick = () => {
+    localStorage.setItem(key,'yes');
+    box.style.display = 'none';
+    if (window.fbq) fbq('consent','grant');
+    else enableMetaPixel();
+  };
+
+  document.getElementById('vaultReject').onclick = () => {
+    localStorage.setItem(key,'no');
+    if (window.fbq) fbq('consent','revoke');
+    box.style.display = 'none';
+  };
+});
+</script>
+<!-- End Topup Vault Meta Pixel -->
     <title>Free Fire Diamond Top-Up — Instant Delivery in 1–5 Minutes | DiamondVault</title>
     <meta
       name="description"
