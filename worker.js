@@ -252,7 +252,7 @@ async function webhook(request, env) {
   o.reviewedBy = chatId;
   await env.ORDERS.put(key, JSON.stringify(o), { expirationTtl: 7776000 });
   if (o.status === "approved") {
-  await sendMetaPurchase(env, o);
+  // await sendMetaPurchase(env, o);
 }
   const statusLine = o.status === "approved" ? "✅ <b>APPROVED</b> — deliver diamonds now." : "❌ <b>REJECTED</b>.";
   await tg(env, "editMessageText", { chat_id: chatId, message_id: cb.message.message_id, text: orderText(o) + "\n\n" + statusLine, parse_mode: "HTML" }).catch(() => {});
