@@ -139,7 +139,26 @@ async function createOrder(request, env) {
   const utrKey = "utr:" + utr;
   if (await env.ORDERS.get(utrKey)) return json({ ok: false, field: "utr", message: "This UTR has already been used for another order." }, 409);
   const id = "FF-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 5).toUpperCase();
-  const order = { id, status: "pending", packageId, amount: pack.price, uid, region, nickname, paymentMethod, utr, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  const order = { id, status: "pending", packageId, amount: pack.price, uid, region, nickname, paymentMethod, utr, adConsent: b.adConsent === true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  if (order.adConsent === true) {
+  order.metaUserData = {
+    client_user_agent: request.headers.get("User-Agent") || "",
+    client_ip_address: request.headers.get("CF-Connecting-IP") || ""
+  };
+
+  const cookies = request.headers.get("Cookie") || "";
+
+  for (const name of ["_fbp", "_fbc"]) {
+    const value = cookies.split(";")
+      .map(v => v.trim())
+      .find(v => v.startsWith(name + "="));
+
+    if (value) {
+      order.metaUserData[name.slice(1)] =
+        value.slice(name.length + 1);
+    }
+  }
+}
   await env.ORDERS.put("order:" + id, JSON.stringify(order), { expirationTtl: 7776000 });
   await env.ORDERS.put(utrKey, id, { expirationTtl: 7776000 });
   try {
@@ -165,7 +184,44 @@ async function orderStatus(url, env) {
   const o = JSON.parse(raw);
   return json({ ok: true, orderId: o.id, status: o.status });
 }
+async function sendMetaPurchase(env, order) {
+  if (order.status !== "approved") return;
+  if (order.adConsent !== true) return;
+  if (!env.META_ACCESS_TOKEN) return;
+  if (!order.metaUserData?.client_user_agent) return;
 
+  try {
+    const response = await fetch(
+      "https://graph.facebook.com/v25.0/1662264342250029/events",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          access_token: env.META_ACCESS_TOKEN,
+          data: [{
+            event_name: "Purchase",
+            event_time: Math.floor(Date.now() / 1000),
+            event_id: order.id,
+            action_source: "website",
+            event_source_url: "https://topupvault.in/",
+            user_data: order.metaUserData,
+            custom_data: {
+              currency: "INR",
+              value: Number(order.amount)
+            }
+          }]
+        }),
+        signal: AbortSignal.timeout(5000)
+      }
+    );
+
+    console.log("Meta Purchase status:", response.status);
+  } catch {
+    console.error("Meta Purchase request failed");
+  }
+}
 async function webhook(request, env) {
   if (!env.TELEGRAM_BOT_TOKEN || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await webhookSecret(env)) {
     return json({ ok: false, message: "Unauthorized webhook." }, 403);
@@ -195,6 +251,9 @@ async function webhook(request, env) {
   o.updatedAt = new Date().toISOString();
   o.reviewedBy = chatId;
   await env.ORDERS.put(key, JSON.stringify(o), { expirationTtl: 7776000 });
+  if (o.status === "approved") {
+  await sendMetaPurchase(env, o);
+}
   const statusLine = o.status === "approved" ? "✅ <b>APPROVED</b> — deliver diamonds now." : "❌ <b>REJECTED</b>.";
   await tg(env, "editMessageText", { chat_id: chatId, message_id: cb.message.message_id, text: orderText(o) + "\n\n" + statusLine, parse_mode: "HTML" }).catch(() => {});
   await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: o.status === "approved" ? "Approved ✅" : "Rejected ❌" }).catch(() => {});
