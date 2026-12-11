@@ -851,6 +851,7 @@ async function submitOrder() {
         nickname: state.nickname || '',
         paymentMethod: state.payment ?? 'UPI',
         utr,
+         adConsent: localStorage.getItem('vault_ad_consent') === 'yes',
       }),
     });
     const data = await res.json().catch(() => ({}));
