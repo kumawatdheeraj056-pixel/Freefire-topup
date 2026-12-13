@@ -56,6 +56,19 @@ const CONFIG = {
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+// Checkout diagnostics: consent-only, fixed event names, no customer identifiers.
+const funnelSeen = new Set();
+function trackFunnel(name) {
+  try {
+    if (localStorage.getItem('vault_ad_consent') !== 'yes' ||
+        typeof window.fbq !== 'function' || funnelSeen.has(name)) return;
+    window.fbq('trackCustom', name);
+    funnelSeen.add(name);
+  } catch {
+    // Analytics must never interrupt checkout.
+  }
+}
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefersReduced = () => reduceMotion.matches;
 const finePointer = window.matchMedia('(pointer: fine)');
@@ -363,6 +376,7 @@ $$('input[name="package"]').forEach((input) => {
   input.addEventListener('change', () => {
     if (!input.checked) return;
     state.pkg = CONFIG.packages[input.value];
+    if (state.pkg) trackFunnel('DVPackageSelected');
     state.placed = false;
 
     fireBurst(input.nextElementSibling);
@@ -421,6 +435,7 @@ async function lookupUid(uid) {
     renderGate();
     return;
   }
+  trackFunnel('DVUIDEntered');
   state.uidLookup = 'checking';
   setUidState('checking', 'Checking Free Fire account…');
   renderGate();
@@ -431,6 +446,7 @@ async function lookupUid(uid) {
       if (request !== uidLookupRequest || state.uid !== uid) return;
       if (result.status === 'VALID') {
         state.uidLookup = 'valid';
+        trackFunnel('DVUIDVerified');
         const nickname = result.nickname || result.username;
         if (nickname) {
           state.nickname = nickname;
@@ -452,14 +468,17 @@ async function lookupUid(uid) {
         renderSummary();
       } else if (result.status === 'INVALID') {
         state.uidLookup = 'invalid';
+        trackFunnel('DVUIDInvalid');
         setUidState('invalid', 'This UID was not found for the selected region.');
       } else {
         state.uidLookup = 'unknown';
+        trackFunnel('DVUIDUnavailable');
         setUidState(null, 'UID format is valid, but account lookup is temporarily unavailable.');
       }
     } catch {
       if (request === uidLookupRequest && state.uid === uid) {
         state.uidLookup = 'unknown';
+        trackFunnel('DVUIDUnavailable');
         setUidState(null, 'UID format is valid, but account lookup is temporarily unavailable.');
       }
     } finally {
@@ -675,6 +694,7 @@ if (openPaymentAppBtn) {
       toast('UPI payment details are not ready. Please refresh and try again.', { type: 'error' });
       return;
     }
+    trackFunnel('DVPaymentAppClicked');
     window.location.href = paymentUrl;
   });
 }
@@ -762,7 +782,10 @@ function validateUtr() {
         ? `${digits.length} of 12 digits`
         : 'Enter the UTR to verify';
   }
-  if (complete) setUtrState('valid', 'Looks right — verify once the money has left your app.');
+  if (complete) {
+    trackFunnel('DVUTRReady');
+    setUtrState('valid', 'Looks right — verify once the money has left your app.');
+  }
   else setUtrState(null, UTR_DEFAULT_HINT);
   return digits;
 }
@@ -779,6 +802,7 @@ async function openScanner() {
     await initialPayConfig;
     await refreshPayConfig();
     if (!payCfg.verification || !payCfg.upiId) {
+      trackFunnel('DVPaymentUnavailable');
       toast('Order service is temporarily unavailable. Please do not pay yet. Try again shortly.', { type: 'error', duration: 9000 });
       return;
     }
@@ -803,6 +827,8 @@ async function openScanner() {
       tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
     });
     const upiUri = `upi://pay?${params.toString()}`;
+    upiQrCode.addEventListener('load', () => trackFunnel('DVQRLoaded'), { once: true });
+    upiQrCode.addEventListener('error', () => trackFunnel('DVQRFailed'), { once: true });
     upiQrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=720x720&margin=12&data=${encodeURIComponent(upiUri)}`;
     upiQrCode.alt = `UPI QR for ${state.pkg.label}, amount ₹${state.pkg.price}`;
   } else if (upiQrCode) {
@@ -812,6 +838,7 @@ async function openScanner() {
 
   setStage('scan');
   openDialog(payModal);
+  if (payModal?.open || payModal?.hasAttribute('open')) trackFunnel('DVScannerOpened');
 }
 confirmPayBtn?.addEventListener('click', () => void openScanner());
 
@@ -821,6 +848,7 @@ function resetPaySubmit() {
 }
 
 function goOffline(message) {
+  trackFunnel('DVOrderSubmissionFailed');
   const hint = $('#payRetryMessage');
   if (hint) hint.textContent = message || 'We could not confirm that your order was received. Keep your UTR and retry. Do not pay again.';
   resetPaySubmit();
@@ -834,6 +862,7 @@ async function submitOrder() {
     shakeEl(utrWrap);
     return;
   }
+  trackFunnel('DVOrderSubmitAttempt');
   paySubmit.disabled = true;
   if (paySubmitLabel) {
     paySubmitLabel.innerHTML =
@@ -857,6 +886,7 @@ async function submitOrder() {
     const data = await res.json().catch(() => ({}));
 
     if (res.ok && data.ok && data.orderId) {
+      trackFunnel('DVOrderSubmitted');
       activeOrderId = data.orderId;
       try {
         localStorage.setItem('dv-order', activeOrderId);
@@ -872,12 +902,14 @@ async function submitOrder() {
       setStage('wait');
       startPolling(activeOrderId);
     } else if (data.field === 'utr') {
+      trackFunnel('DVUTRRejected');
       // Editing the field re-validates and re-enables the button.
       setUtrState('invalid', data.message ?? 'This UTR was not accepted.');
       shakeEl(utrWrap);
       if (paySubmitLabel) paySubmitLabel.textContent = 'Enter a different UTR';
       if (paySubmit) paySubmit.disabled = true;
     } else if (res.status === 429) {
+      trackFunnel('DVOrderRateLimited');
       toast(data.message ?? 'Too many attempts — wait a few minutes.', { type: 'error' });
       resetPaySubmit();
     } else {
@@ -917,6 +949,7 @@ function startPolling(orderId) {
 }
 
 function onVerified(orderId) {
+  trackFunnel('DVPaymentVerified');
   try {
     localStorage.removeItem('dv-order');
   } catch {}
@@ -942,6 +975,7 @@ function onVerified(orderId) {
 }
 
 function onRejected(orderId) {
+  trackFunnel('DVPaymentRejected');
   try {
     localStorage.removeItem('dv-order');
   } catch {}
