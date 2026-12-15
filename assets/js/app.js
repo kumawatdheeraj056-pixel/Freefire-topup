@@ -982,7 +982,7 @@ function onVerified(orderId) {
   state.placed = true;
   renderGate();
   if (blockersEl) {
-    blockersEl.innerHTML = `Order <strong class="tnum font-semibold text-ink">${orderId}</strong> confirmed — diamonds arrive in 1–5 minutes.`;
+    blockersEl.innerHTML = `Order <strong class="tnum font-semibold text-ink">${orderId}</strong> confirmed — payment is verified and your order is being processed.`;
   }
   $$('[data-pay-orderid]').forEach((el) => (el.textContent = orderId));
   const receipt = $('[data-pay-receipt]');
