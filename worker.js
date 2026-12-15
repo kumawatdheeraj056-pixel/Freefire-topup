@@ -2,7 +2,11 @@ const CATALOG = {
   "ff-100": { diamonds: 100, price: 68 },
   "ff-310": { diamonds: 310, price: 191 },
   "ff-520": { diamonds: 520, price: 290 },
-  "ff-1060": { diamonds: 1060, price: 654 }
+  "ff-1060": { diamonds: 1060, price: 654 },
+  "ff-weekly-lite": { label: "Weekly Membership Lite", type: "membership", duration: "7 days", price: 39 },
+  "ff-weekly": { label: "Weekly Membership", type: "membership", duration: "7 days", price: 135 },
+  "ff-weekly-card": { label: "Weekly Membership Card", type: "membership", duration: "7 days", price: 143 },
+  "ff-monthly": { label: "Monthly Membership Card", type: "membership", duration: "30 days", price: 775 }
 };
 const PAY_METHODS = new Set(["UPI", "PhonePe", "Google Pay", "Paytm"]);
 const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
@@ -127,10 +131,11 @@ async function payConfig(request, env) {
 
 function orderText(o) {
   const p = CATALOG[o.packageId];
+  const item = p.type === "membership" ? p.label + " (" + p.duration + ")" : p.diamonds + " 💎";
   return [
     "💎 <b>New TopupVault order</b>",
     "Order: <code>" + esc(o.id) + "</code>",
-    "Pack: " + p.diamonds + " 💎 — <b>₹" + o.amount + "</b>",
+    "Item: " + item + " — <b>₹" + o.amount + "</b>",
     "UID: <code>" + esc(o.uid) + "</code> (" + esc(o.region) + ")",
     o.nickname ? "Nick: " + esc(o.nickname) : null,
     "Via: " + esc(o.paymentMethod),
@@ -271,7 +276,7 @@ async function webhook(request, env) {
   if (o.status === "approved") {
     await sendMetaPurchase(env, o);
   }
-  const statusLine = o.status === "approved" ? "✅ <b>APPROVED</b> — deliver diamonds now." : "❌ <b>REJECTED</b>.";
+  const statusLine = o.status === "approved" ? "✅ <b>APPROVED</b> — deliver the selected item now." : "❌ <b>REJECTED</b>.";
   await tg(env, "editMessageText", { chat_id: chatId, message_id: cb.message.message_id, text: orderText(o) + "\n\n" + statusLine, parse_mode: "HTML" }).catch(() => {});
   await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: o.status === "approved" ? "Approved ✅" : "Rejected ❌" }).catch(() => {});
   return json({ ok: true, orderId: id, status: o.status });
