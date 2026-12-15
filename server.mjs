@@ -78,6 +78,10 @@ const CATALOG = {
   'ff-310': { label: '310 Diamonds', diamonds: 310, bonus: 0, price: 191 },
   'ff-520': { label: '520 Diamonds', diamonds: 520, bonus: 0, price: 290 },
   'ff-1060': { label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 654 },
+  'ff-weekly-lite': { label: 'Weekly Membership Lite', type: 'membership', duration: '7 days', price: 39 },
+  'ff-weekly': { label: 'Weekly Membership', type: 'membership', duration: '7 days', price: 135 },
+  'ff-weekly-card': { label: 'Weekly Membership Card', type: 'membership', duration: '7 days', price: 143 },
+  'ff-monthly': { label: 'Monthly Membership Card', type: 'membership', duration: '30 days', price: 775 },
 };
 const PAY_METHODS = new Set(['UPI', 'PhonePe', 'Google Pay', 'Paytm']);
 const playerClients = new Map();
@@ -196,11 +200,12 @@ function orderText(o, statusLine = '') {
   const bonus = pack ? (pack.bonus ? ` + ${pack.bonus} bonus` : '') : '';
   const diamonds = pack ? pack.diamonds : o.packageId;
   const price = pack ? pack.amount ?? pack.price : o.amount;
+  const item = pack?.type === 'membership' ? `${pack.label} (${pack.duration})` : `${diamonds}${bonus} 💎`;
   const ipStr = o.ip ? `\nIP: <code>${esc(o.ip)}</code>` : '';
   return (
     `🔔 <b>New top-up order</b>\n` +
     `Order: <code>${o.id}</code>\n` +
-    `Pack: ${diamonds}${bonus} 💎 — <b>₹${price}</b>\n` +
+    `Item: ${item} — <b>₹${price}</b>\n` +
     `UID: <code>${esc(o.uid)}</code> (${esc(o.region)})` +
     (o.nickname ? `\nNick: ${esc(o.nickname)}` : '') +
     `\nVia: ${esc(o.paymentMethod)}\n` +
