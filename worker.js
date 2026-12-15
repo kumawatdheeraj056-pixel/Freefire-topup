@@ -192,7 +192,7 @@ async function sendMetaPurchase(env, order) {
 
   try {
     const response = await fetch(
-      "https://graph.facebook.com/v25.0/104801350319554/events",
+      "https://graph.facebook.com/v25.0/1048013508319554/events",
       {
         method: "POST",
         headers: {
