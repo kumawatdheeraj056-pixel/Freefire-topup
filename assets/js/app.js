@@ -32,7 +32,7 @@ const CONFIG = {
     'ff-weekly-lite': { id: 'ff-weekly-lite', label: 'Weekly Membership Lite', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 39 },
     'ff-weekly': { id: 'ff-weekly', label: 'Weekly Membership', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 135 },
     'ff-weekly-card': { id: 'ff-weekly-card', label: 'Weekly Membership Card', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 143 },
-    'ff-monthly': { id: 'ff-monthly', label: 'Monthly Membership Card', type: 'membership', duration: '30 days', diamonds: 0, bonus: 0, price: 775 },
+    'ff-monthly': { id: 'ff-monthly', label: 'Monthly Membership Card', type: 'membership', duration: '30 days', diamonds: 0, bonus: 0, price: 639 },
   },
 
   uid: { minLength: 8, maxLength: 12 },
