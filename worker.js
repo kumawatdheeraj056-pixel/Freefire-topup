@@ -95,8 +95,13 @@ async function ensureWebhook(request, env) {
   const target = new URL("/api/telegram-webhook/v2", env.PUBLIC_URL || request.url).toString();
   try {
     const info = await tg(env, "getWebhookInfo", {});
-    if (info.url !== target) {
-      await tg(env, "setWebhook", { url: target, secret_token: await webhookSecret(env), allowed_updates: ["callback_query"], max_connections: 1 });
+    const secret = await webhookSecret(env);
+    const fingerprintBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+    const fingerprint = Array.from(new Uint8Array(fingerprintBytes), b => b.toString(16).padStart(2, "0")).join("");
+    const savedFingerprint = await env.ORDERS.get("meta:telegram-webhook-fingerprint");
+    if (info.url !== target || savedFingerprint !== fingerprint) {
+      await tg(env, "setWebhook", { url: target, secret_token: secret, allowed_updates: ["callback_query"], max_connections: 1 });
+      await env.ORDERS.put("meta:telegram-webhook-fingerprint", fingerprint);
     }
     return true;
   } catch (e) {
