@@ -1,5 +1,5 @@
 /**
- * DiamondVault — checkout interactions + motion systems.
+ * TopupVault — checkout interactions + motion systems.
  *
  * Everything here is progressive enhancement. Prices, policies, contact routes
  * and trust copy all live in the HTML; this file adds validation, motion and
@@ -14,16 +14,16 @@
    Configuration — the only block you need to touch to go live.
    ========================================================================== */
 const CONFIG = {
-  brand: 'DiamondVault',
+  brand: 'TopupVault',
   currency: 'INR',
   locale: 'en-IN',
 
   /**
-   * Listed prices are GST-INCLUSIVE. The summary works backwards from the
+   * Package prices are final. The summary shows the exact amount charged, with no separate tax line.
    * listed price so the number on the package card is the number charged —
    * no surprise at the end of checkout.
    */
-  gstRate: 0.18,
+  gstRate: 0,
   packages: {
     100: { id: 'ff-100', label: '100 Diamonds', diamonds: 100, bonus: 0, price: 68 },
     310: { id: 'ff-310', label: '310 Diamonds', diamonds: 310, bonus: 0, price: 191 },
@@ -44,9 +44,7 @@ const CONFIG = {
   pollMs: 4000,
 
   support: {
-    whatsapp: 'https://wa.me/910000000000',
-    discord: 'https://discord.gg/example',
-    email: 'support@diamondvault.com',
+    email: 'support@topupvault.in',
   },
 };
 
@@ -694,7 +692,7 @@ function buildUpiPaymentUrl() {
     pn: payCfg.payeeName || CONFIG.brand,
     am: state.pkg.price.toFixed(2),
     cu: 'INR',
-    tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
+    tn: `TopupVault ${state.pkg.label} UID ${state.uid}`,
   });
   const query = params.toString();
   const schemes = {
@@ -843,7 +841,7 @@ async function openScanner() {
       pn: payCfg.payeeName || CONFIG.brand,
       am: state.pkg.price.toFixed(2),
       cu: 'INR',
-      tn: `DiamondVault ${state.pkg.label} UID ${state.uid}`,
+      tn: `TopupVault ${state.pkg.label} UID ${state.uid}`,
     });
     const upiUri = `upi://pay?${params.toString()}`;
     upiQrCode.addEventListener('load', () => trackFunnel('DVQRLoaded'), { once: true });
@@ -989,9 +987,7 @@ function onVerified(orderId) {
   $$('[data-pay-orderid]').forEach((el) => (el.textContent = orderId));
   const receipt = $('[data-pay-receipt]');
   if (receipt) {
-    receipt.href = `${CONFIG.support.whatsapp}?text=${encodeURIComponent(
-      `Hi! Please send my receipt for order ${orderId}.`,
-    )}`;
+    receipt.href = `mailto:${CONFIG.support.email}?subject=${encodeURIComponent(`Receipt request for order ${orderId}`)}&body=${encodeURIComponent(`Please send the receipt for order ${orderId}.`)}`;
   }
   setStage('done');
   if (payModal && !payModal.open) openDialog(payModal);
@@ -1586,8 +1582,6 @@ $$('[data-select-pkg]').forEach((tile) => {
 /* ==========================================================================
    Boot
    ========================================================================== */
-$$('[data-contact="whatsapp"]').forEach((a) => (a.href = CONFIG.support.whatsapp));
-$$('[data-contact="discord"]').forEach((a) => (a.href = CONFIG.support.discord));
 $$('[data-contact="email"]').forEach((a) => (a.href = `mailto:${CONFIG.support.email}`));
 
 // The details step starts locked; without JS it is simply always available.
