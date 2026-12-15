@@ -1,5 +1,5 @@
 /**
- * DiamondVault server — static site + gateway-free UPI payment verification.
+ * TopupVault server — static site + gateway-free UPI payment verification.
  *
  *   node server.mjs        → http://localhost:4173
  *   node server.mjs 8080   → http://localhost:8080
@@ -42,7 +42,7 @@ const DEFAULT_CONFIG = {
   telegramBotToken: '',
   telegramChatId: '',
   upiId: '',
-  payeeName: 'DiamondVault',
+  payeeName: 'TopupVault',
 };
 
 function loadConfig() {
@@ -74,10 +74,10 @@ function saveConfig() {
    Server-side catalogue — the client never sets its own price.
    ========================================================================== */
 const CATALOG = {
-  'ff-100': { label: '100 Diamonds', diamonds: 100, bonus: 0, price: 42 },
-  'ff-310': { label: '310 Diamonds', diamonds: 310, bonus: 0, price: 118 },
-  'ff-520': { label: '520 Diamonds', diamonds: 520, bonus: 0, price: 179 },
-  'ff-1060': { label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 404 },
+  'ff-100': { label: '100 Diamonds', diamonds: 100, bonus: 0, price: 68 },
+  'ff-310': { label: '310 Diamonds', diamonds: 310, bonus: 0, price: 191 },
+  'ff-520': { label: '520 Diamonds', diamonds: 520, bonus: 0, price: 290 },
+  'ff-1060': { label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 654 },
 };
 const PAY_METHODS = new Set(['UPI', 'PhonePe', 'Google Pay', 'Paytm']);
 const playerClients = new Map();
@@ -262,25 +262,21 @@ async function pollTelegram() {
       for (const u of updates) {
         tgOffset = u.update_id + 1;
 
-        // Any admin messaging the bot is automatically linked.
+        // Only preconfigured administrator chats may receive order alerts.
         if (u.message) {
           const chatId = String(u.message.chat.id);
           const currentIds = getChatIds();
           if (!currentIds.includes(chatId)) {
-            const updated = [...currentIds, chatId];
-            config.telegramChatId = updated.join(', ');
-            saveConfig();
             await tg('sendMessage', {
               chat_id: chatId,
-              text: '✅ Linked! You will now receive order verification requests for DiamondVault.',
+              text: 'This chat is not authorized to receive order alerts. Ask the site owner to configure the administrator chat ID.',
             });
-            console.log(`Telegram chat linked: ${chatId}`);
-          } else {
-            await tg('sendMessage', {
-              chat_id: chatId,
-              text: 'ℹ️ This chat already receives order alerts. Waiting for orders…',
-            });
+            continue;
           }
+          await tg('sendMessage', {
+            chat_id: chatId,
+            text: 'ℹ️ This chat is already configured to receive TopupVault order alerts.',
+          });
           continue;
         }
 
@@ -406,7 +402,7 @@ async function handleApi(req, res, pathname) {
     if (!tgReady()) {
       return json(res, 503, {
         ok: false,
-        message: 'Automatic verification is not set up yet. Please submit via WhatsApp instead.',
+        message: 'Automatic verification is not set up yet. Please contact support@topupvault.in.',
       });
     }
     const ip = req.socket.remoteAddress ?? '?';
@@ -464,7 +460,7 @@ async function handleApi(req, res, pathname) {
       console.error('Telegram notify failed:', err.message);
       return json(res, 502, {
         ok: false,
-        message: 'Could not reach the verification service. Please submit via WhatsApp instead.',
+        message: 'Could not reach the verification service. Please contact support@topupvault.in.',
       });
     }
 
@@ -554,7 +550,7 @@ createServer(async (req, res) => {
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end('<!doctype html><meta charset="utf-8"><title>404</title><p>Not found. <a href="/">Go home</a>.');
 }).listen(PORT, () => {
-  console.log(`DiamondVault → http://localhost:${PORT}`);
+  console.log(`TopupVault → http://localhost:${PORT}`);
   if (!tgConfigured()) {
     console.log('⚠ Telegram not configured — orders will fall back to WhatsApp submission.');
     console.log('  Add your bot token to payment.config.json (see file header for setup).');
