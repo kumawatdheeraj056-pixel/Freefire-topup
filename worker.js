@@ -86,7 +86,7 @@ async function playerInfo(url) {
   return json({ status: "UNKNOWN", uid, nickname: null, username: null, message: "Player lookup is temporarily unavailable. Please retry." }, 503);
 }
 async function webhookSecret(env) {
-  const data = new TextEncoder().encode("diamondvault-webhook-v2:" + env.TELEGRAM_BOT_TOKEN);
+  const data = new TextEncoder().encode("topupvault-webhook-v2:" + env.TELEGRAM_BOT_TOKEN);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
