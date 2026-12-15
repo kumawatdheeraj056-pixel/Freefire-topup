@@ -25,10 +25,10 @@ const CONFIG = {
    */
   gstRate: 0.18,
   packages: {
-    100: { id: 'ff-100', label: '100 Diamonds', diamonds: 100, bonus: 0, price: 42 },
-    310: { id: 'ff-310', label: '310 Diamonds', diamonds: 310, bonus: 0, price: 118 },
-    520: { id: 'ff-520', label: '520 Diamonds', diamonds: 520, bonus: 0, price: 179 },
-    1060: { id: 'ff-1060', label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 404 },
+    100: { id: 'ff-100', label: '100 Diamonds', diamonds: 100, bonus: 0, price: 68 },
+    310: { id: 'ff-310', label: '310 Diamonds', diamonds: 310, bonus: 0, price: 191 },
+    520: { id: 'ff-520', label: '520 Diamonds', diamonds: 520, bonus: 0, price: 290 },
+    1060: { id: 'ff-1060', label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 654 },
   },
 
   uid: { minLength: 8, maxLength: 12 },

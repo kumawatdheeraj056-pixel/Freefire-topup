@@ -1,8 +1,8 @@
 const CATALOG = {
-  "ff-100": { diamonds: 100, price: 42 },
-  "ff-310": { diamonds: 310, price: 118 },
-  "ff-520": { diamonds: 520, price: 179 },
-  "ff-1060": { diamonds: 1060, price: 404 }
+  "ff-100": { diamonds: 100, price: 68 },
+  "ff-310": { diamonds: 310, price: 191 },
+  "ff-520": { diamonds: 520, price: 290 },
+  "ff-1060": { diamonds: 1060, price: 654 }
 };
 const PAY_METHODS = new Set(["UPI", "PhonePe", "Google Pay", "Paytm"]);
 const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
