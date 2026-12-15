@@ -35,7 +35,7 @@ const CONFIG = {
 
   /**
    * Gateway-free UPI flow. The buyer scans the amount-specific QR, pays, and submits
-   * the 12-digit UTR from their receipt. server.mjs validates it, pushes the
+   * the 12-digit UTR from their receipt. Cloudflare Worker validates it, pushes the
    * order to the owner's Telegram for one-tap Approve/Reject, and this page
    * polls /api/order/:id until the decision lands. If the server or Telegram
    * is unreachable, the buyer can retry without leaving the store.
