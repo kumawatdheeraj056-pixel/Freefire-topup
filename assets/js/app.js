@@ -69,6 +69,16 @@ function trackFunnel(name) {
   }
 }
 
+function trackMetaEvent(name, parameters = {}) {
+  try {
+    if (localStorage.getItem('vault_ad_consent') !== 'yes' ||
+        typeof window.fbq !== 'function') return;
+    window.fbq('track', name, parameters);
+  } catch {
+    // Advertising measurement must never interrupt checkout.
+  }
+}
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefersReduced = () => reduceMotion.matches;
 const finePointer = window.matchMedia('(pointer: fine)');
@@ -376,7 +386,16 @@ $$('input[name="package"]').forEach((input) => {
   input.addEventListener('change', () => {
     if (!input.checked) return;
     state.pkg = CONFIG.packages[input.value];
-    if (state.pkg) trackFunnel('DVPackageSelected');
+    if (state.pkg) {
+      trackFunnel('DVPackageSelected');
+      trackMetaEvent('ViewContent', {
+        content_ids: [state.pkg.id],
+        content_type: 'product',
+        content_name: state.pkg.label,
+        value: Number(state.pkg.price),
+        currency: 'INR',
+      });
+    }
     state.placed = false;
 
     fireBurst(input.nextElementSibling);
@@ -838,7 +857,16 @@ async function openScanner() {
 
   setStage('scan');
   openDialog(payModal);
-  if (payModal?.open || payModal?.hasAttribute('open')) trackFunnel('DVScannerOpened');
+  if (payModal?.open || payModal?.hasAttribute('open')) {
+    trackFunnel('DVScannerOpened');
+    trackMetaEvent('InitiateCheckout', {
+      content_ids: [state.pkg.id],
+      content_type: 'product',
+      num_items: 1,
+      value: Number(state.pkg.price),
+      currency: 'INR',
+    });
+  }
 }
 confirmPayBtn?.addEventListener('click', () => void openScanner());
 
