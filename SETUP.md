@@ -10,8 +10,8 @@ can get them. Everything lives in `payment.config.json`.
 1. Open Telegram on your phone.
 2. Search for **@BotFather** and open the chat (it has a blue verified tick).
 3. Send `/newbot`.
-4. It asks for a **name** — type anything, e.g. `DiamondVault Orders`.
-5. It asks for a **username** — must end in `bot`, e.g. `diamondvault_orders_bot`.
+4. It asks for a **name** — type anything, e.g. `TopupVault Orders`.
+5. It asks for a **username** — must end in `bot`, e.g. `topupvault_orders_bot`.
    If it says the name is taken, add numbers until it's accepted.
 6. BotFather replies with a line like:
 
@@ -32,7 +32,7 @@ Open `payment.config.json` and fill it in:
   "telegramBotToken": "8123456789:AAF-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
   "telegramChatId": "",
   "upiId": "yourname@ybl",
-  "payeeName": "DiamondVault"
+  "payeeName": "TopupVault"
 }
 ```
 
