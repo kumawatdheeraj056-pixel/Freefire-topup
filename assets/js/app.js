@@ -29,6 +29,10 @@ const CONFIG = {
     310: { id: 'ff-310', label: '310 Diamonds', diamonds: 310, bonus: 0, price: 191 },
     520: { id: 'ff-520', label: '520 Diamonds', diamonds: 520, bonus: 0, price: 290 },
     1060: { id: 'ff-1060', label: '1060 Diamonds', diamonds: 1060, bonus: 0, price: 654 },
+    'ff-weekly-lite': { id: 'ff-weekly-lite', label: 'Weekly Membership Lite', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 39 },
+    'ff-weekly': { id: 'ff-weekly', label: 'Weekly Membership', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 135 },
+    'ff-weekly-card': { id: 'ff-weekly-card', label: 'Weekly Membership Card', type: 'membership', duration: '7 days', diamonds: 0, bonus: 0, price: 143 },
+    'ff-monthly': { id: 'ff-monthly', label: 'Monthly Membership Card', type: 'membership', duration: '30 days', diamonds: 0, bonus: 0, price: 775 },
   },
 
   uid: { minLength: 8, maxLength: 12 },
@@ -257,9 +261,15 @@ function renderSummary() {
   summaryBody?.classList.remove('hidden');
 
   const { subtotal, tax, total } = taxBreakdown(pkg.price);
-  const diamonds = pkg.bonus
-    ? `${num.format(pkg.diamonds)} + ${num.format(pkg.bonus)} bonus`
-    : num.format(pkg.diamonds);
+  const summaryItemLabel = $('[data-sum-label]');
+  if (summaryItemLabel) summaryItemLabel.textContent = pkg.type === 'membership' ? 'Validity' : 'Diamonds';
+  const summaryItemIcon = $('[data-sum-icon]');
+  if (summaryItemIcon) summaryItemIcon.hidden = pkg.type === 'membership';
+  const diamonds = pkg.type === 'membership'
+    ? pkg.duration
+    : pkg.bonus
+      ? `${num.format(pkg.diamonds)} + ${num.format(pkg.bonus)} bonus`
+      : num.format(pkg.diamonds);
 
   setSummary('package', pkg.label);
   setSummary('diamonds', diamonds);
