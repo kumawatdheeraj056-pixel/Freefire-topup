@@ -19,7 +19,7 @@
  * 2. Put the token in payment.config.json (created on first run) or set the
  *    TELEGRAM_BOT_TOKEN environment variable.
  * 3. Start this server, then send /start to your bot in Telegram once —
- *    the chat id is captured and saved automatically.
+ *    set your private Telegram chat ID explicitly in payment.config.json; unknown chats are not auto-authorized.
  * Orders live in orders.json next to this file.
  */
 import { createServer } from 'node:http';
