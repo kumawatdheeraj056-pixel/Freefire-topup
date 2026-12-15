@@ -8,6 +8,17 @@ const PAY_METHODS = new Set(["UPI", "PhonePe", "Google Pay", "Paytm"]);
 const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
 const clean = (v, n = 100) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, n);
+async function allowRequest(request, env, bucket, limit, ttlSeconds) {
+  if (!env.ORDERS) return true;
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const fingerprint = Array.from(new Uint8Array(digest).slice(0, 12), b => b.toString(16).padStart(2, "0")).join("");
+  const key = "rate:" + bucket + ":" + fingerprint;
+  const count = Number(await env.ORDERS.get(key) || 0);
+  if (count >= limit) return false;
+  await env.ORDERS.put(key, String(count + 1), { expirationTtl: ttlSeconds });
+  return true;
+}
 const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 async function tg(env, method, payload) {
@@ -130,6 +141,7 @@ function orderText(o) {
 }
 
 async function createOrder(request, env) {
+  if (!(await allowRequest(request, env, "order", 5, 600))) return json({ ok: false, message: "Too many order attempts. Please wait a few minutes and try again." }, 429);
   if (!(await ensureWebhook(request, env))) return json({ ok: false, message: "Payment approval service is unavailable. No payment was marked successful." }, 503);
   let b;
   try { b = await request.json(); } catch { return json({ ok: false, message: "Invalid request body." }, 400); }
@@ -236,7 +248,7 @@ async function webhook(request, env) {
   if (!cb) return json({ ok: true });
   const chatId = String(cb.message?.chat?.id || "");
   const admins = String(env.TELEGRAM_CHAT_ID || "").split(",").map(x => x.trim());
-  if (!admins.includes(chatId) || (cb.message?.chat?.type === "private" && String(cb.from?.id || "") !== chatId)) {
+  if (!admins.includes(chatId) || cb.message?.chat?.type !== "private" || String(cb.from?.id || "") !== chatId) {
     await tg(env, "answerCallbackQuery", { callback_query_id: cb.id, text: "Not authorised.", show_alert: true }).catch(() => {});
     return json({ ok: true });
   }
@@ -269,8 +281,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === "/api/pay-config" && request.method === "GET") return await payConfig(request, env);
-      if (url.pathname === "/api/player-info" && request.method === "GET") return await playerInfo(url);
+      if (url.pathname === "/api/pay-config" && request.method === "GET") {
+        if (!(await allowRequest(request, env, "pay-config", 60, 600))) return json({ ok: false, message: "Too many requests. Please wait and retry." }, 429);
+        return await payConfig(request, env);
+      }
+      if (url.pathname === "/api/player-info" && request.method === "GET") {
+        if (!(await allowRequest(request, env, "player-info", 20, 600))) return json({ ok: false, message: "Too many lookup requests. Please wait and retry." }, 429);
+        return await playerInfo(url);
+      }
       if (url.pathname === "/api/order" && request.method === "POST") return await createOrder(request, env);
       if (url.pathname === "/api/order" && request.method === "GET") return await orderStatus(url, env);
       if (/^\/api\/order\/FF-[A-Z0-9]+-[A-Z0-9]+$/.test(url.pathname) && request.method === "GET") return await orderStatus(url, env);
