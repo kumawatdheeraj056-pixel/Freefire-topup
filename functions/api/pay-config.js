@@ -4,6 +4,6 @@ export async function onRequestGet() {
     ok: true,
     verification: false,
     upiId: "topupvault@naviaxis",
-    payeeName: "DiamondVault"
+    payeeName: "TopupVault"
   }, { headers: { "Cache-Control": "no-store" } });
 }
