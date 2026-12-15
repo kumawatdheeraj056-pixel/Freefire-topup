@@ -81,7 +81,7 @@ const CATALOG = {
   'ff-weekly-lite': { label: 'Weekly Membership Lite', type: 'membership', duration: '7 days', price: 39 },
   'ff-weekly': { label: 'Weekly Membership', type: 'membership', duration: '7 days', price: 135 },
   'ff-weekly-card': { label: 'Weekly Membership Card', type: 'membership', duration: '7 days', price: 143 },
-  'ff-monthly': { label: 'Monthly Membership Card', type: 'membership', duration: '30 days', price: 775 },
+  'ff-monthly': { label: 'Monthly Membership Card', type: 'membership', duration: '30 days', price: 639 },
 };
 const PAY_METHODS = new Set(['UPI', 'PhonePe', 'Google Pay', 'Paytm']);
 const playerClients = new Map();
