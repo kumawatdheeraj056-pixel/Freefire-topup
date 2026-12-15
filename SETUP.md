@@ -1,7 +1,6 @@
 # Setup — Telegram order verification
 
-The code is finished and tested. Only these three values are missing, and only you
-can get them. Everything lives in `payment.config.json`.
+This guide is for local development only. The live site uses Cloudflare Worker secrets. Never commit bot tokens or payment credentials; `payment.config.json` is local-only and must stay out of Git.
 
 ---
 
@@ -37,7 +36,7 @@ Open `payment.config.json` and fill it in:
 ```
 
 - **telegramBotToken** — from step 1.
-- **telegramChatId** — leave empty. It fills in automatically in step 3.
+- **telegramChatId** — set your own private Telegram chat ID explicitly. Unknown chats are not auto-authorized.
 - **upiId** — your PhonePe/GPay UPI ID, shown on the site so buyers can pay by ID
   as well as by scanning the QR. Optional; leave `""` to show the QR only.
 - **payeeName** — the name buyers see. Cosmetic.
@@ -48,10 +47,7 @@ Open `payment.config.json` and fill it in:
 npm start
 ```
 
-Then, in Telegram, open **your new bot** and send `/start`.
-
-The bot replies `✅ Linked!` and the server prints `Telegram chat linked: …`.
-Your chat id is now saved in `payment.config.json` — this is a one-time step.
+Then, in Telegram, open **your new bot** and send `/start`. Set the numeric private chat ID in `payment.config.json` yourself. The server deliberately does not auto-authorize unknown chats.
 
 The server log should now say:
 
