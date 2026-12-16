@@ -407,7 +407,7 @@ async function handleApi(req, res, pathname) {
     if (!tgReady()) {
       return json(res, 503, {
         ok: false,
-        message: 'Automatic verification is not set up yet. Please contact support@topupvault.in.',
+        message: 'Automatic verification is not set up yet. Please contact help@topupvault.in.',
       });
     }
     const ip = req.socket.remoteAddress ?? '?';
@@ -465,7 +465,7 @@ async function handleApi(req, res, pathname) {
       console.error('Telegram notify failed:', err.message);
       return json(res, 502, {
         ok: false,
-        message: 'Could not reach the verification service. Please contact support@topupvault.in.',
+        message: 'Could not reach the verification service. Please contact help@topupvault.in.',
       });
     }
 
@@ -473,6 +473,15 @@ async function handleApi(req, res, pathname) {
     saveOrders();
     console.log(`Order ${order.id}: ₹${order.amount} UID ${order.uid} UTR ${order.utr}`);
     return json(res, 201, { ok: true, orderId: order.id, status: order.status });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/order') {
+    const orderId = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+    if (!/^FF-[A-Z0-9]+-[A-Z0-9]+$/.test(orderId)) return json(res, 404, { ok: false, message: 'Order not found.' });
+    loadOrders();
+    const order = orders[orderId];
+    if (!order) return json(res, 404, { ok: false, message: 'Order not found.' });
+    return json(res, 200, { ok: true, orderId: order.id, status: order.status });
   }
 
   const statusMatch = pathname.match(/^\/api\/order\/(FF-[A-Z0-9]+-[A-Z0-9]+)$/);
