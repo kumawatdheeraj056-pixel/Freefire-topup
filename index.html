@@ -544,11 +544,12 @@ document.addEventListener('DOMContentLoaded', function() {
             <svg class="h-8 w-8 drop-shadow-[0_2px_10px_rgba(31,169,255,0.5)]" viewBox="0 0 24 24" aria-hidden="true">
               <use href="#i-gem" />
             </svg>
-            <span>DIAMOND<span class="text-gold">VAULT</span></span>
+            <span>TOPUP<span class="text-gold">VAULT</span></span>
           </a>
 
           <ul class="hidden items-center gap-1 md:flex">
             <li><a class="navlink" href="#packages">Packages</a></li>
+            <li><a class="navlink" href="#order-check">Track order</a></li>
             <li><a class="navlink" href="#how">How it works</a></li>
             <li><a class="navlink" href="#trust">Security</a></li>
             <li><a class="navlink" href="#faq">FAQ</a></li>
@@ -578,6 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
       <div id="navMenu" class="glass mx-4 mt-2 hidden rounded-card p-2 md:!hidden">
         <ul class="grid gap-0.5">
           <li><a class="block rounded-ctl px-4 py-3 text-[0.9375rem] font-medium text-ink-muted hover:bg-surface hover:text-ink" href="#packages">Packages</a></li>
+          <li><a class="block rounded-ctl px-4 py-3 text-[0.9375rem] font-medium text-ink-muted hover:bg-surface hover:text-ink" href="#order-check">Track order</a></li>
           <li><a class="block rounded-ctl px-4 py-3 text-[0.9375rem] font-medium text-ink-muted hover:bg-surface hover:text-ink" href="#how">How it works</a></li>
           <li><a class="block rounded-ctl px-4 py-3 text-[0.9375rem] font-medium text-ink-muted hover:bg-surface hover:text-ink" href="#trust">Security</a></li>
           <li><a class="block rounded-ctl px-4 py-3 text-[0.9375rem] font-medium text-ink-muted hover:bg-surface hover:text-ink" href="#faq">FAQ</a></li>
@@ -618,7 +620,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-70"></span>
                 <span class="relative inline-flex h-2 w-2 rounded-full bg-ok"></span>
               </span>
-              <span>Service live</span>
+              <span>Storefront available</span>
               <span class="text-ink-faint">·</span>
               <span class="tnum">Payment review <strong class="font-semibold text-ink">Manual</strong></span>
             </p>
@@ -630,9 +632,9 @@ document.addEventListener('DOMContentLoaded', function() {
             </h1>
 
             <p class="rise prose-measure mt-6 text-lg text-ink-muted sm:text-xl" style="--d: 160ms">
-              Pick a pack, drop your UID, pay with UPI — orders are reviewed manually after payment. Delivery timing can vary. No password. No login.
-              Ever.
+              Pick a package, enter your UID and region, then pay with UPI. Submit the 12-digit UTR from your receipt for manual payment review. Delivery timing varies. No password or game login is required.
             </p>
+            <p class="rise mt-3 text-xs text-ink-faint" style="--d: 190ms">TopupVault is an independent service and is not affiliated with Garena.</p>
 
             <div class="rise mt-9 flex flex-col gap-3 sm:flex-row" style="--d: 230ms">
               <a href="#packages" class="btn btn-primary w-full text-base sm:w-auto sm:px-8" data-mag>
@@ -1274,8 +1276,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
                   <p class="mt-4 flex items-center gap-2 rounded-ctl border border-line bg-bg-elev px-3.5 py-3 text-sm">
                     <svg class="h-[18px] w-[18px] shrink-0 text-ok" aria-hidden="true"><use href="#i-clock" /></svg>
-                    <span class="text-ink-muted">Estimated delivery</span>
-                    <strong class="ml-auto font-semibold text-ink">After verification</strong>
+                    <span class="text-ink-muted">Delivery timing</span>
+                    <strong class="ml-auto font-semibold text-ink">Varies after verification</strong>
                   </p>
                 </div>
 
@@ -1325,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', function() {
           <dl class="reveal grid grid-cols-2 gap-x-6 gap-y-8 border-b border-line pb-12 pt-4 text-center sm:pt-8 lg:grid-cols-4">
             <div><dd class="font-display text-2xl font-bold text-gold">UPI</dd><dt class="mt-2 text-sm text-ink-muted">Payment method</dt></div>
             <div><dd class="font-display text-2xl font-bold text-gold">Manual</dd><dt class="mt-2 text-sm text-ink-muted">Payment review</dt></div>
-            <div><dd class="font-display text-2xl font-bold text-gold">UID only</dd><dt class="mt-2 text-sm text-ink-muted">Details required</dt></div>
+            <div><dd class="font-display text-2xl font-bold text-gold">UID + region</dd><dt class="mt-2 text-sm text-ink-muted">Player details required</dt></div>
             <div><dd class="font-display text-2xl font-bold text-gold">No password</dd><dt class="mt-2 text-sm text-ink-muted">Account login</dt></div>
           </dl>
 
@@ -1416,10 +1418,9 @@ document.addEventListener('DOMContentLoaded', function() {
       <section id="how" class="py-section">
         <div class="shell">
           <div class="reveal mb-14 max-w-prose">
-            <h2 class="text-h2 uppercase">From lobby to loaded in four moves</h2>
+            <h2 class="text-h2 uppercase">Your top-up in four clear steps</h2>
             <p class="mt-4 text-lg text-ink-muted">
-              No account to create, no app to install, no launcher to log into. The whole run takes
-              about ninety seconds.
+              Choose a package, enter your UID and region, pay using UPI, then submit the 12-digit UTR from your receipt. Payment is reviewed manually before the order is processed.
             </p>
           </div>
 
@@ -1471,9 +1472,9 @@ document.addEventListener('DOMContentLoaded', function() {
                   <svg class="h-6 w-6" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gem" /></svg>
                 </span>
                 <div class="pt-1 lg:pt-4">
-                  <h3 class="font-display text-lg font-bold uppercase tracking-wide text-gem-bright">Diamonds land</h3>
+                  <h3 class="font-display text-lg font-bold uppercase tracking-wide text-gem-bright">Order processing</h3>
                   <p class="mt-2 text-[0.9375rem] text-ink-muted lg:mx-auto lg:max-w-[16rem]">
-                    After payment is verified, the order is processed for the UID you confirmed. Delivery timing can vary.
+                    After payment is verified, your order moves to processing for the UID you confirmed. Delivery timing varies; check your order status below.
                   </p>
                 </div>
               </li>
@@ -1516,8 +1517,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   Gear up for the next drop
                 </h3>
                 <p class="mt-2 max-w-md text-[0.9375rem] text-ink-muted">
-                  Skins, passes and crates all run on diamonds. Land with a full vault — top up in
-                  about ninety seconds.
+                  Skins, passes and crates all run on diamonds. Choose a package and complete the UPI checkout. Payment is manually reviewed before processing.
                 </p>
                 <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                   Top up now
@@ -1540,14 +1540,13 @@ document.addEventListener('DOMContentLoaded', function() {
               <div class="relative p-6 sm:p-8">
                 <p class="pill mb-3 border-gem/40 bg-bg/60 text-gem-bright backdrop-blur-sm">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gem" /></svg>
-                  Airdrop incoming
+                  Large diamond pack
                 </p>
                 <h3 class="font-display text-2xl font-bold uppercase tracking-wide sm:text-3xl">
                   1060 + 50 bonus diamonds
                 </h3>
                 <p class="mt-2 max-w-md text-[0.9375rem] text-ink-muted">
-                  The large crate — ₹654, taxes already inside, delivered in 1–5
-                  minutes.
+                  The large pack — ₹654. After payment verification, your order moves to processing. Delivery timing varies.
                 </p>
                 <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                   Select 1060 diamonds
@@ -1701,12 +1700,45 @@ document.addEventListener('DOMContentLoaded', function() {
       <!-- ==================================================================
            Contact
            ================================================================== -->
+      <!-- Order status and customer feedback -->
+      <section id="order-check" class="bg-bg-elev py-section" aria-labelledby="orderCheckHeading">
+        <div class="shell grid gap-6 lg:grid-cols-2 lg:items-stretch">
+          <div class="card p-6 sm:p-8">
+            <p class="pill mb-4 border-line-strong bg-surface text-ink-muted">ORDER STATUS</p>
+            <h2 id="orderCheckHeading" class="text-h2 uppercase">Check your order</h2>
+            <p class="mt-3 text-ink-muted">
+              Enter the order ID shown after you submit your payment reference. This lookup shows payment status only; it does not display your UID, UTR or other personal details.
+            </p>
+            <form id="orderLookupForm" class="mt-6" novalidate>
+              <label class="lbl" for="orderLookupId">Order ID</label>
+              <div class="mt-2 flex flex-col gap-3 sm:flex-row">
+                <input class="field min-w-0 flex-1" id="orderLookupId" name="orderId" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="FF-XXXXXX-XXXX" aria-describedby="orderLookupHelp" required />
+                <button class="btn btn-primary shrink-0" id="orderLookupBtn" type="submit">Check status</button>
+              </div>
+              <p class="hint mt-3" id="orderLookupHelp">Use the exact order ID from your confirmation screen.</p>
+              <p class="mt-3 text-sm text-ink-muted" id="orderLookupStatus" role="status" aria-live="polite">Your payment status will appear here.</p>
+            </form>
+          </div>
+          <div class="card p-6 sm:p-8">
+            <p class="pill mb-4 border-line-strong bg-surface text-ink-muted">CUSTOMER FEEDBACK</p>
+            <h2 class="text-h2 uppercase">Genuine reviews only</h2>
+            <p class="mt-3 text-ink-muted">
+              We do not publish sample ratings or invented testimonials. Feedback is considered for publication only after we check the related order and get the customer's permission. No public customer reviews are available to display here yet.
+            </p>
+            <p class="mt-4 text-sm text-ink-muted">
+              Completed an order? Email your order ID and feedback. We will not publish your UID, UTR or payment details.
+            </p>
+            <a class="btn btn-ghost mt-6" href="mailto:help@topupvault.in?subject=TopupVault%20customer%20feedback">Share feedback by email</a>
+          </div>
+        </div>
+      </section>
+
       <section id="contact" class="py-section">
         <div class="shell">
           <div class="reveal mx-auto mb-10 max-w-prose text-center">
             <h2 class="text-h2 uppercase">Talk to a human</h2>
             <p class="mt-4 text-lg text-ink-muted">
-              For order help, email support and include your order ID. We will respond as soon as possible.
+              For order help, email us with your order ID and payment confirmation. Support is currently handled by email; response times vary.
             </p>
           </div>
 
@@ -1734,10 +1766,10 @@ document.addEventListener('DOMContentLoaded', function() {
               <span class="ic-d mb-6 ml-1 text-ok">
                 <svg class="h-[22px] w-[22px]" aria-hidden="true"><use href="#i-chat" /></svg>
               </span>
-              <span class="font-semibold">Support</span>
-              <span class="mt-1 text-sm text-ink-muted">Get help with an order or payment question.</span>
+              <span class="font-semibold">Email support</span>
+              <span class="mt-1 text-sm text-ink-muted">Send your order ID and payment reference for help.</span>
               <span class="mt-4 flex items-center gap-1.5 text-sm font-medium text-gold">
-                Start chat
+                Email us
                 <svg class="h-4 w-4 transition-transform duration-150 ease-expo group-hover:translate-x-0.5" aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </span>
             </button>
@@ -1761,7 +1793,7 @@ document.addEventListener('DOMContentLoaded', function() {
           <div>
             <a href="#top" class="flex items-center gap-2.5 font-display text-[1.125rem] font-bold">
               <svg class="h-8 w-8" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gem" /></svg>
-              <span>DIAMOND<span class="text-gold">VAULT</span></span>
+              <span>TOPUP<span class="text-gold">VAULT</span></span>
             </a>
             <p class="mt-4 max-w-sm text-sm text-ink-muted">
               An independent Free Fire diamond top-up service. We are not affiliated with,
@@ -1838,8 +1870,8 @@ document.addEventListener('DOMContentLoaded', function() {
             
           </div>
           <div class="flex justify-between gap-4">
-            <dt class="text-ink-muted">Estimated delivery</dt>
-            <dd class="font-semibold">After verification</dd>
+            <dt class="text-ink-muted">Delivery timing</dt>
+            <dd class="font-semibold">Varies after verification</dd>
           </div>
         </dl>
       </div>
@@ -1881,7 +1913,7 @@ document.addEventListener('DOMContentLoaded', function() {
         type="button"
         class="btn btn-primary !min-h-[52px] gap-2 !rounded-full !px-5 shadow-lift"
         data-open-chat
-        aria-label="Open live chat support"
+        aria-label="Open email support options"
       >
         <svg class="h-5 w-5" aria-hidden="true"><use href="#i-chat" /></svg>
         <span class="hidden sm:inline">Support</span>
@@ -2101,10 +2133,8 @@ document.addEventListener('DOMContentLoaded', function() {
             </span>
             <h2 class="font-display text-xl font-bold uppercase tracking-wide">Payment verified!</h2>
             <p class="mx-auto mt-2 max-w-sm text-sm text-ink-muted">
-              Order <strong class="tnum font-semibold text-ink" data-pay-orderid>—</strong> is
-              confirmed — diamonds are on their way to UID
-              <strong class="tnum font-semibold text-gold" data-sum="uid">—</strong> within 1–5
-              minutes.
+              Payment for order <strong class="tnum font-semibold text-ink" data-pay-orderid>—</strong> is verified. Your order is now being processed for UID
+              <strong class="tnum font-semibold text-gold" data-sum="uid">—</strong>. Delivery timing varies. This status confirms payment review, not in-game crediting.
             </p>
             <div class="mt-6">
               <button type="button" class="btn btn-primary w-full" data-pay-close>Back to store</button>
@@ -2147,7 +2177,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
     </dialog>
 
-    <!-- Live chat panel -->
+    <!-- Email support panel -->
     <dialog
       id="chatModal"
       class="w-[min(26rem,calc(100vw-2rem))] rounded-panel border border-line bg-bg-elev p-0 text-ink"
@@ -2159,12 +2189,12 @@ document.addEventListener('DOMContentLoaded', function() {
             <svg class="h-5 w-5" aria-hidden="true"><use href="#i-chat" /></svg>
           </span>
           <div>
-            <h2 id="chatTitle" class="font-display text-lg font-bold">Support</h2>
+            <h2 id="chatTitle" class="font-display text-lg font-bold">Contact support</h2>
             <p class="flex items-center gap-1.5 text-sm text-ink-muted">
               <span class="h-1.5 w-1.5 rounded-full bg-ok"></span> Email support
             </p>
           </div>
-          <button type="button" class="ml-auto grid h-10 w-10 place-items-center rounded-ctl border text-ink-muted hover:text-ink" data-chat-close aria-label="Close live chat">
+          <button type="button" class="ml-auto grid h-10 w-10 place-items-center rounded-ctl border text-ink-muted hover:text-ink" data-chat-close aria-label="Close support options">
             <svg class="h-4 w-4" aria-hidden="true"><use href="#i-close" /></svg>
           </button>
         </div>
