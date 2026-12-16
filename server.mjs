@@ -475,6 +475,15 @@ async function handleApi(req, res, pathname) {
     return json(res, 201, { ok: true, orderId: order.id, status: order.status });
   }
 
+  if (req.method === 'GET' && pathname === '/api/order') {
+    const orderId = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+    if (!/^FF-[A-Z0-9]+-[A-Z0-9]+$/.test(orderId)) return json(res, 404, { ok: false, message: 'Order not found.' });
+    loadOrders();
+    const order = orders[orderId];
+    if (!order) return json(res, 404, { ok: false, message: 'Order not found.' });
+    return json(res, 200, { ok: true, orderId: order.id, status: order.status });
+  }
+
   const statusMatch = pathname.match(/^\/api\/order\/(FF-[A-Z0-9]+-[A-Z0-9]+)$/);
   if (req.method === 'GET' && statusMatch) {
     loadOrders();
