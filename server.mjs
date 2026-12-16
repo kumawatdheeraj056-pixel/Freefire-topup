@@ -407,7 +407,7 @@ async function handleApi(req, res, pathname) {
     if (!tgReady()) {
       return json(res, 503, {
         ok: false,
-        message: 'Automatic verification is not set up yet. Please contact support@topupvault.in.',
+        message: 'Automatic verification is not set up yet. Please contact help@topupvault.in.',
       });
     }
     const ip = req.socket.remoteAddress ?? '?';
@@ -465,7 +465,7 @@ async function handleApi(req, res, pathname) {
       console.error('Telegram notify failed:', err.message);
       return json(res, 502, {
         ok: false,
-        message: 'Could not reach the verification service. Please contact support@topupvault.in.',
+        message: 'Could not reach the verification service. Please contact help@topupvault.in.',
       });
     }
 
