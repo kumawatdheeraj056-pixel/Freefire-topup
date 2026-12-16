@@ -48,7 +48,7 @@ const CONFIG = {
   pollMs: 4000,
 
   support: {
-    email: 'support@topupvault.in',
+    email: 'help@topupvault.in',
   },
 };
 
@@ -804,14 +804,14 @@ function validateUtr() {
   if (paySubmit) paySubmit.disabled = !complete;
   if (paySubmitLabel) {
     paySubmitLabel.textContent = complete
-      ? `Verify payment of ${money0.format(state.pkg?.price ?? 0)}`
+      ? `Submit UTR for review · ${money0.format(state.pkg?.price ?? 0)}`
       : digits
         ? `${digits.length} of 12 digits`
-        : 'Enter the UTR to verify';
+        : 'Enter the 12-digit UTR';
   }
   if (complete) {
     trackFunnel('DVUTRReady');
-    setUtrState('valid', 'Looks right — verify once the money has left your app.');
+    setUtrState('valid', 'Looks right — submit this after the payment is complete in your UPI app.');
   }
   else setUtrState(null, UTR_DEFAULT_HINT);
   return digits;
@@ -1001,7 +1001,7 @@ function onVerified(orderId) {
   }
   setStage('done');
   if (payModal && !payModal.open) openDialog(payModal);
-  toast(`Payment for order ${orderId} verified — diamonds are on the way!`, {
+  toast(`Payment for order ${orderId} verified — your order is now processing.`, {
     type: 'success',
     title: 'Payment confirmed',
     duration: 9000,
@@ -1048,7 +1048,57 @@ payModal?.addEventListener('click', (event) => {
 })();
 
 /* ==========================================================================
-   Live chat modal
+   Public order-status lookup — returns payment status only.
+   ========================================================================== */
+const orderLookupForm = $('#orderLookupForm');
+const orderLookupInput = $('#orderLookupId');
+const orderLookupButton = $('#orderLookupBtn');
+const orderLookupStatus = $('#orderLookupStatus');
+
+orderLookupForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const orderId = (orderLookupInput?.value || '').trim().toUpperCase();
+
+  if (!/^FF-[A-Z0-9]+-[A-Z0-9]+$/.test(orderId)) {
+    if (orderLookupStatus) orderLookupStatus.textContent = 'Enter a valid order ID, for example FF-XXXXXX-XXXX.';
+    orderLookupInput?.focus();
+    return;
+  }
+
+  if (orderLookupButton) {
+    orderLookupButton.disabled = true;
+    orderLookupButton.textContent = 'Checking…';
+  }
+  if (orderLookupStatus) orderLookupStatus.textContent = 'Checking your order status…';
+
+  try {
+    const response = await fetch(`${CONFIG.api.order}?id=${encodeURIComponent(orderId)}`, { cache: 'no-store' });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.ok) {
+      if (orderLookupStatus) orderLookupStatus.textContent = 'We could not find that order ID. Check the ID and try again.';
+      return;
+    }
+
+    const messages = {
+      pending: 'Payment review is pending. Your submitted UTR is awaiting manual review. Do not submit a second payment.',
+      approved: 'Payment verified. Your order has moved to processing. This confirms payment review only; it does not confirm that diamonds have been credited in-game.',
+      rejected: 'Payment could not be verified. If money was debited, do not pay again. Email help@topupvault.in with your order ID and payment receipt.',
+    };
+    const message = messages[data.status] || 'The order was found, but its current status needs support review.';
+    if (orderLookupStatus) orderLookupStatus.textContent = `Order ${data.orderId || orderId}: ${message}`;
+  } catch {
+    if (orderLookupStatus) orderLookupStatus.textContent = 'We could not reach the order service. Please try again or email help@topupvault.in.';
+  } finally {
+    if (orderLookupButton) {
+      orderLookupButton.disabled = false;
+      orderLookupButton.textContent = 'Check status';
+    }
+  }
+});
+
+/* ==========================================================================
+   Email support modal
    ========================================================================== */
 const chatModal = $('#chatModal');
 $$('[data-open-chat]').forEach((btn) =>
